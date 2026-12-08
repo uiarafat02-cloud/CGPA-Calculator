@@ -22,7 +22,7 @@ Overview
 
 
 
-`Live link :` https://hstu-cgpa-calculator.vercel.app/
+`Live link :` https://cgpa-hstu.vercel.app
 
 
 
