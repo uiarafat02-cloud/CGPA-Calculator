@@ -1,0 +1,16 @@
+VERCEL DEPLOYMENT CHECKLIST
+
+1. Extract this ZIP.
+2. Upload the project contents (the files inside the extracted folder) to the ROOT of a new GitHub repository.
+3. In Vercel, choose Add New -> Project and import that repository.
+4. Keep Root Directory as ./ (repository root).
+5. Framework Preset: Vite (detected from vercel.json).
+6. Build Command: npm run build
+7. Output Directory: dist
+8. Install Command: npm install --no-audit --no-fund
+9. No environment variables are required for the static portal.
+10. Deploy.
+
+IMPORTANT:
+This deployment is the static browser-based portal. It stores data in browser localStorage.
+The Spring Boot + SQLite backend in src/main/ is not deployed on Vercel by this configuration.

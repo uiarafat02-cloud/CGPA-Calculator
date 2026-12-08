@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Semester Result Details', ~{::section})}">
+<body>
+<section>
+    <div class="alert alert-success alert-dismissible fade show rounded-1 mb-3" role="alert" th:if="${courseSuccess}">
+        <span th:text="${courseSuccess}">Saved.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div class="alert alert-danger rounded-1 mb-3" role="alert" th:if="${courseError}" th:text="${courseError}">
+        Error.
+    </div>
+
+    <!-- Separate Semester GPA Summary Panel -->
+    <div class="hstu-panel">
+        <div class="hstu-panel-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span th:text="${semester.semesterKey}">Level 1 Semester I (2024)</span>
+            <div class="d-flex gap-2 no-print">
+                <button type="button" class="btn btn-sm btn-outline-light py-0" onclick="window.print()">Print Semester Results</button>
+                <a th:href="@{/semesters}" class="btn btn-sm btn-outline-light py-0">All Semesters</a>
+            </div>
+        </div>
+        <div class="hstu-panel-body">
+            <div class="small text-secondary mb-2" th:if="${semester.programTitle != null and !semester.programTitle.isBlank()}"
+                 th:text="${semester.programTitle}">B.Sc. in CSE</div>
+            <div class="row g-2">
+                <div class="col-6 col-md-3">
+                    <div class="hstu-stat-box stat-primary">
+                        <div class="hstu-stat-label">Semester GPA (SGPA)</div>
+                        <div class="hstu-stat-value"
+                             th:text="${semesterSummary != null and semesterSummary.sgpa != null} ? ${#numbers.formatDecimal(semesterSummary.sgpa, 1, 2)} : '--'">2.97</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="hstu-stat-box">
+                        <div class="hstu-stat-label">Cumulative CGPA</div>
+                        <div class="hstu-stat-value"
+                             th:text="${semesterSummary != null and semesterSummary.cumulativeCgpaAfterSemester != null} ? ${#numbers.formatDecimal(semesterSummary.cumulativeCgpaAfterSemester, 1, 2)} : '--'">2.97</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="hstu-stat-box">
+                        <div class="hstu-stat-label">Graded / Registered</div>
+                        <div class="hstu-stat-value fs-4"
+                             th:text="${semesterSummary != null} ? (${#numbers.formatDecimal(semesterSummary.gradedCredits, 1, 2)} + ' / ' + ${#numbers.formatDecimal(semesterSummary.registeredCredits, 1, 2)}) : '0.00 / 0.00'">
+                            19.00 / 19.00
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="hstu-stat-box">
+                        <div class="hstu-stat-label">Quality Points</div>
+                        <div class="hstu-stat-value"
+                             th:text="${semesterSummary != null} ? ${#numbers.formatDecimal(semesterSummary.qualityPoints, 1, 2)} : '0.00'">56.50</div>
+                    </div>
+                </div>
+            </div>
+            <div class="alert rounded-1 small py-2 px-3 mt-3 mb-0"
+                 th:if="${semesterSummary != null}"
+                 th:classappend="${semesterSummary.promoted != null} ? (${semesterSummary.promoted} ? ' alert-success' : ' alert-danger') : ' alert-secondary'">
+                <span th:if="${semesterSummary.promoted == true}" class="fw-semibold">
+                    Status: Promoted
+                </span>
+                <span th:if="${semesterSummary.promoted == false}">
+                    <strong>Status: Not Promoted</strong>
+                    <span th:text="' (' + ${#numbers.formatDecimal(semesterSummary.passedCredits, 1, 2)} + ' / ' + ${#numbers.formatDecimal(semesterSummary.registeredCredits, 1, 2)} + ' credits passed, ' + ${#numbers.formatDecimal(semesterSummary.passPercentage, 1, 1)} + '%)'">
+                        (9.00 / 19.00 credits passed)
+                    </span>
+                </span>
+                <span th:if="${semesterSummary.promoted == null}">
+                    Status: Pending
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formal University Result Table -->
+    <div class="hstu-panel">
+        <div class="hstu-panel-heading-light">Course-Wise Examination Result Sheet</div>
+        <div class="hstu-panel-body">
+            <div class="table-responsive" th:if="${!semester.courses.isEmpty()}">
+                <table class="table table-bordered hstu-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Course Code &amp; Name</th>
+                        <th>Credit</th>
+                        <th>Original Grade</th>
+                        <th>Imp. / Repeat Grade</th>
+                        <th>Effective Grade</th>
+                        <th>Exam Type</th>
+                        <th>Result Status</th>
+                        <th>CGPA Inclusion</th>
+                        <th class="text-end no-print">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c, iter : ${semester.courses}"
+                        th:with="eval=${evaluationMap[c.id]}, origLg=${c.resolvedOriginalLetterGrade}, effLg=${c.effectiveLetterGrade}, effGp=${c.effectiveGradePoint}, status=${c.examResultStatus}, hist=${examHistoryMap[c.id]}">
+                        <td th:text="${c.serialNumber != null} ? ${c.serialNumber} : ${iter.count}">1</td>
+                        <td>
+                            <div class="fw-semibold text-nowrap" th:text="${c.courseCode}">CSE 101</div>
+                            <div class="small text-secondary" th:text="${c.courseName}">Course Name</div>
+                        </td>
+                        <td th:text="${#numbers.formatDecimal(c.credit, 1, 2)}">3.00</td>
+                        <td class="fw-semibold"
+                            th:classappend="${origLg == 'F'} ? ' text-danger' : ''"
+                            th:text="${origLg != null} ? ${origLg} : '-'">B</td>
+                        <td class="fw-semibold"
+                            th:classappend="${c.reExamLetterGrade == 'F'} ? ' text-danger' : ''"
+                            th:text="${c.reExamLetterGrade != null} ? ${c.reExamLetterGrade} : '-'">-</td>
+                        <td>
+                            <span class="fw-bold"
+                                  th:classappend="${effLg == 'F'} ? ' text-danger' : (${status.badgeTone == 'success' and c.examType.name() != 'REGULAR'} ? ' text-success' : (${status.badgeTone == 'primary'} ? ' text-primary' : ''))"
+                                  th:text="${effLg != null} ? ${effLg} : '-'">A+</span>
+                            <span class="small text-secondary"
+                                  th:if="${effGp != null}"
+                                  th:text="' (' + ${#numbers.formatDecimal(effGp, 1, 2)} + ')'"> (4.00)</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${c.examType.name() == 'IMPROVEMENT'} ? ' text-bg-info' : (${c.examType.name() == 'REPEAT'} ? ' text-bg-warning' : ' text-bg-light border text-dark')"
+                                  th:text="${c.examType.label}">Regular</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' text-bg-' + ${status.badgeTone}"
+                                  th:text="${status.label}">Passed</span>
+                        </td>
+                        <td class="small">
+                            <span th:if="${eval != null}">
+                                <span class="badge"
+                                      th:classappend="${eval.includedInCgpa} ? ' text-bg-primary' : ' text-bg-secondary'"
+                                      th:text="${eval.includedInCgpa} ? 'Included' : 'Excluded'">Included</span>
+                                <span class="d-block text-secondary" th:text="${eval.inclusionReason}">Included</span>
+                            </span>
+                            <form th:if="${repeatPolicy != null and repeatPolicy.policyType != null and repeatPolicy.policyType.name() == 'MANUAL_SELECTION'}"
+                                  th:action="@{/semesters/{sid}/courses/{cid}/toggle-include(sid=${semester.id}, cid=${c.id})}"
+                                  method="post" class="mt-1 no-print">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm py-0 px-1" style="font-size: 11px;">
+                                    Toggle Include
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end text-nowrap no-print">
+                            <button type="button" class="btn btn-sm py-0 rounded-1"
+                                    th:if="${c.eligibleForImprovement or c.eligibleForRepeat or c.examType.name() != 'REGULAR'}"
+                                    th:classappend="${c.eligibleForRepeat} ? ' btn-outline-danger' : (${c.eligibleForImprovement} ? ' btn-outline-success' : ' btn-outline-secondary')"
+                                    data-bs-toggle="modal" th:attr="data-bs-target='#examModal' + ${c.id}"
+                                    th:text="${c.eligibleForRepeat} ? 'Repeat' : (${c.eligibleForImprovement} ? 'Improve' : 'Manage')">Improve</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary py-0 rounded-1"
+                                    data-bs-toggle="modal" th:attr="data-bs-target='#editModal' + ${c.id}">Edit</button>
+                            <form th:action="@{/semesters/{sid}/courses/{cid}/delete(sid=${semester.id}, cid=${c.id})}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this course?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 rounded-1">Delete</button>
+                            </form>
+
+                            <!-- Improvement / Repeat Exam Modal -->
+                            <div class="modal fade text-start"
+                                 th:if="${c.eligibleForImprovement or c.eligibleForRepeat or c.examType.name() != 'REGULAR'}"
+                                 th:id="'examModal' + ${c.id}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content rounded-1">
+                                        <form th:action="@{/semesters/{sid}/courses/{cid}/exam-result(sid=${semester.id}, cid=${c.id})}" method="post">
+                                            <div class="modal-header bg-success text-white py-2">
+                                                <h5 class="modal-title fs-6">
+                                                    <span th:text="${c.eligibleForRepeat} ? 'Repeat Examination' : (${c.eligibleForImprovement} ? 'Improvement Examination' : 'Examination')">Examination</span>
+                                                    — <span th:text="${c.courseCode}">CSE 101</span>
+                                                </h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="alert alert-light border small py-2 mb-3">
+                                                    <div class="fw-semibold" th:text="${c.courseCode} + ' — ' + ${c.courseName}">Course</div>
+                                                    <div>
+                                                        Original Grade: <strong th:text="${origLg != null} ? ${origLg} : 'Not Published'">B</strong>
+                                                        &nbsp;|&nbsp;
+                                                        Current Effective Grade: <strong th:text="${effLg != null} ? ${effLg} : '-'">B</strong>
+                                                        &nbsp;|&nbsp;
+                                                        Status: <strong th:text="${status.label}">Passed</strong>
+                                                    </div>
+                                                </div>
+                                                <div class="row g-2 mb-3">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label small fw-semibold mb-1">Examination Type</label>
+                                                        <select name="examType" class="form-select form-select-sm rounded-1">
+                                                            <option value="IMPROVEMENT"
+                                                                    th:if="${c.eligibleForImprovement}"
+                                                                    th:selected="${c.examType.name() == 'IMPROVEMENT'}">
+                                                                Improvement Examination
+                                                            </option>
+                                                            <option value="REPEAT"
+                                                                    th:if="${c.eligibleForRepeat}"
+                                                                    th:selected="${c.examType.name() == 'REPEAT'}">
+                                                                Repeat Examination
+                                                            </option>
+                                                            <option value="REGULAR"
+                                                                    th:if="${c.examType.name() != 'REGULAR'}"
+                                                                    th:selected="${c.examType.name() == 'REGULAR'}">Reset to Regular</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label small fw-semibold mb-1"
+                                                               th:text="${c.eligibleForRepeat} ? 'Repeat Grade' : (${c.eligibleForImprovement} ? 'Improvement Grade' : 'New Grade')">New Grade</label>
+                                                        <select name="reExamGrade" class="form-select form-select-sm rounded-1">
+                                                            <option value="">- (Missing / Clear)</option>
+                                                            <option th:each="g : ${availableGrades}"
+                                                                    th:value="${g.letterGrade}"
+                                                                    th:text="${g.letterGrade} + ' (' + ${#numbers.formatDecimal(g.gradePoint, 1, 2)} + ')'"
+                                                                    th:selected="${c.reExamLetterGrade != null and g.letterGrade == c.reExamLetterGrade}">A</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div th:if="${hist != null and !hist.isEmpty()}">
+                                                    <div class="small fw-bold mb-1">Examination History</div>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-sm table-bordered small mb-0">
+                                                            <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Exam Type</th>
+                                                                <th>Original</th>
+                                                                <th>New Result</th>
+                                                                <th>Effective</th>
+                                                                <th>Status</th>
+                                                            </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                            <tr th:each="h, hIter : ${hist}">
+                                                                <td th:text="${hIter.count}">1</td>
+                                                                <td th:text="${h.examType}">Improvement</td>
+                                                                <td th:text="${h.originalGrade}">B</td>
+                                                                <td th:text="${h.newGrade}">A</td>
+                                                                <td class="fw-bold" th:text="${h.effectiveGrade}">A</td>
+                                                                <td th:text="${h.status}">Improved</td>
+                                                            </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer py-2">
+                                                <button type="button" class="btn btn-sm btn-secondary rounded-1" data-bs-dismiss="modal">Close</button>
+                                                <button type="submit" class="btn btn-sm btn-hstu-green">Save Exam Result</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Edit Course Modal -->
+                            <div class="modal fade text-start" th:id="'editModal' + ${c.id}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content rounded-1">
+                                        <form th:action="@{/semesters/{sid}/courses/{cid}/edit(sid=${semester.id}, cid=${c.id})}" method="post">
+                                            <div class="modal-header bg-primary text-white py-2">
+                                                <h5 class="modal-title fs-6">Edit Course — <span th:text="${c.courseCode}">CSE 101</span></h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body row g-2">
+                                                <div class="col-5">
+                                                    <label class="form-label small mb-1">Course Code</label>
+                                                    <input name="courseCode" type="text" class="form-control form-control-sm" th:value="${c.courseCode}" required>
+                                                </div>
+                                                <div class="col-7">
+                                                    <label class="form-label small mb-1">Credit</label>
+                                                    <input name="credit" type="number" step="0.25" min="0.25" max="20" class="form-control form-control-sm" th:value="${c.credit}" required>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small mb-1">Course Name</label>
+                                                    <input name="courseName" type="text" class="form-control form-control-sm" th:value="${c.courseName}" required>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label small mb-1">Type</label>
+                                                    <select name="courseType" class="form-select form-select-sm">
+                                                        <option th:each="t : ${courseTypes}" th:value="${t}" th:text="${t.label}"
+                                                                th:selected="${t == c.courseType}">Theoretical</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label small mb-1">Repeat Status</label>
+                                                    <select name="repeatStatus" class="form-select form-select-sm">
+                                                        <option th:each="r : ${repeatStatuses}" th:value="${r}" th:text="${r.label}"
+                                                                th:selected="${r == c.repeatStatus}">Regular</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label small mb-1">Publication Status</label>
+                                                    <select name="publicationStatus" class="form-select form-select-sm">
+                                                        <option th:each="p : ${publicationStatuses}" th:value="${p}" th:text="${p.label}"
+                                                                th:selected="${p == c.publicationStatus}">Published</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label small mb-1">Original Letter Grade</label>
+                                                    <select name="letterGrade" class="form-select form-select-sm">
+                                                        <option value="">- (Unpublished)</option>
+                                                        <option th:each="g : ${availableGrades}" th:value="${g.letterGrade}" th:text="${g.letterGrade}"
+                                                                th:selected="${origLg != null and g.letterGrade == origLg}">A+</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer py-2">
+                                                <button type="button" class="btn btn-sm btn-secondary rounded-1" data-bs-dismiss="modal">Close</button>
+                                                <button type="submit" class="btn btn-sm btn-hstu-green">Save Changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-secondary mb-0" th:if="${semester.courses.isEmpty()}">
+                No courses added to this semester yet. Use the form below to add a course.
+            </p>
+        </div>
+    </div>
+
+    <!-- Add Course Form -->
+    <div class="hstu-panel no-print">
+        <div class="hstu-panel-heading-light">Add Course to <span th:text="${semester.semesterKey}">Semester</span></div>
+        <div class="hstu-panel-body">
+            <form th:action="@{/semesters/{id}/courses/add(id=${semester.id})}" method="post" class="row g-2 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small mb-1">Course Code</label>
+                    <input name="courseCode" type="text" placeholder="CSE 201" class="form-control form-control-sm rounded-1" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small mb-1">Course Name</label>
+                    <input name="courseName" type="text" placeholder="Object Oriented Programming" class="form-control form-control-sm rounded-1" required>
+                </div>
+                <div class="col-4 col-md-1">
+                    <label class="form-label small mb-1">Credit</label>
+                    <input name="credit" type="number" step="0.25" min="0.25" max="20" value="3.00" class="form-control form-control-sm rounded-1" required>
+                </div>
+                <div class="col-4 col-md-2">
+                    <label class="form-label small mb-1">Type</label>
+                    <select name="courseType" class="form-select form-select-sm rounded-1">
+                        <option th:each="t : ${courseTypes}" th:value="${t}" th:text="${t.label}">Theoretical</option>
+                    </select>
+                </div>
+                <div class="col-4 col-md-2">
+                    <label class="form-label small mb-1">Repeat Status</label>
+                    <select name="repeatStatus" class="form-select form-select-sm rounded-1">
+                        <option th:each="r : ${repeatStatuses}" th:value="${r}" th:text="${r.label}">Regular</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small mb-1">Status</label>
+                    <select name="publicationStatus" class="form-select form-select-sm rounded-1">
+                        <option th:each="p : ${publicationStatuses}" th:value="${p}" th:text="${p.label}">Published</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small mb-1">Letter Grade</label>
+                    <select name="letterGrade" class="form-select form-select-sm rounded-1">
+                        <option value="">- (Unpublished)</option>
+                        <option th:each="g : ${availableGrades}" th:value="${g.letterGrade}" th:text="${g.letterGrade}">A+</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-hstu-green btn-sm w-100">Add Course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

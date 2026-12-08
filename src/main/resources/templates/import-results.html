@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Import MyInfo Results', ~{::section})}">
+<body>
+<section>
+    <div class="alert alert-success alert-dismissible fade show rounded-1 mb-3" role="alert" th:if="${importSuccess}">
+        <span th:text="${importSuccess}">Import completed.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="alert alert-danger rounded-1 mb-3" role="alert" th:if="${uploadError}">
+        <div class="fw-semibold" th:text="${uploadError}">Import failed</div>
+        <ul class="small mb-0 mt-2" th:if="${uploadErrorDetails != null and !uploadErrorDetails.isEmpty()}">
+            <li th:each="detail : ${uploadErrorDetails}" th:text="${detail}">Error detail</li>
+        </ul>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-7">
+            <div class="hstu-panel h-100 mb-0">
+                <div class="hstu-panel-heading">Upload MyInfo Result File (.html / .mht / .mhtml)</div>
+                <div class="hstu-panel-body">
+                    <p class="small text-secondary mb-3">
+                        Upload your saved file from
+                        <a href="https://myinfo.hstu.ac.bd/home/past_examinations"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="fw-semibold">https://myinfo.hstu.ac.bd/home/past_examinations</a>
+                        (<a th:href="@{/help}">See Mobile &amp; Desktop Guide</a>).
+                    </p>
+                    <form th:action="@{/import/preview}" method="post" enctype="multipart/form-data" class="row g-3">
+                        <div class="col-12">
+                            <label for="myInfoFile" class="form-label fw-semibold">Result File (Max 10 MB)</label>
+                            <input id="myInfoFile" name="file" type="file" class="form-control rounded-1"
+                                   accept=".html,.htm,.mht,.mhtml" required>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-hstu-green px-3">Parse &amp; Preview</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="hstu-panel h-100 mb-0">
+                <div class="hstu-panel-heading-light">Manual Course Entry</div>
+                <div class="hstu-panel-body">
+                    <form th:action="@{/import/manual}" method="post" class="row g-2">
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Level</label>
+                            <select name="levelNumber" class="form-select form-select-sm rounded-1" required>
+                                <option value="1">Level 1</option>
+                                <option value="2">Level 2</option>
+                                <option value="3">Level 3</option>
+                                <option value="4">Level 4</option>
+                                <option value="5">Level 5</option>
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Semester</label>
+                            <select name="semesterNumber" class="form-select form-select-sm rounded-1" required>
+                                <option value="1">Sem I</option>
+                                <option value="2">Sem II</option>
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Year</label>
+                            <input name="academicYear" type="number" min="2000" max="2100" value="2024" class="form-control form-control-sm rounded-1" required>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small mb-1">Course Code</label>
+                            <input name="courseCode" type="text" placeholder="CSE 151" class="form-control form-control-sm rounded-1" required>
+                        </div>
+                        <div class="col-7">
+                            <label class="form-label small mb-1">Course Name</label>
+                            <input name="courseName" type="text" placeholder="Structured Programming" class="form-control form-control-sm rounded-1" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Credit</label>
+                            <input name="credit" type="number" step="0.25" min="0.25" max="20" value="3.00" class="form-control form-control-sm rounded-1" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Type</label>
+                            <select name="courseType" class="form-select form-select-sm rounded-1">
+                                <option th:each="t : ${courseTypes}" th:value="${t}" th:text="${t.label}">Theoretical</option>
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Repeat Status</label>
+                            <select name="repeatStatus" class="form-select form-select-sm rounded-1">
+                                <option th:each="r : ${repeatStatuses}" th:value="${r}" th:text="${r.label}">Regular</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Status</label>
+                            <select name="publicationStatus" class="form-select form-select-sm rounded-1">
+                                <option th:each="p : ${publicationStatuses}" th:value="${p}" th:text="${p.label}">Published</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">LG</label>
+                            <select name="letterGrade" class="form-select form-select-sm rounded-1">
+                                <option value="">- (Unpublished)</option>
+                                <option th:each="g : ${availableGrades}" th:value="${g.letterGrade}" th:text="${g.letterGrade}">A+</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <button type="submit" class="btn btn-hstu-primary btn-sm w-100">Save Course Manually</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Editable Import Preview -->
+    <div class="hstu-panel" th:if="${preview != null}">
+        <div class="hstu-panel-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>Import Verification Preview — <span th:text="${preview.fileName}">file.html</span></span>
+            <a th:href="@{/import}" class="btn btn-sm btn-outline-light py-0">Discard</a>
+        </div>
+        <div class="hstu-panel-body">
+            <div class="small text-secondary mb-3">
+                Type: <strong th:text="${preview.fileType}">HTML</strong> |
+                Semesters: <strong th:text="${preview.semesters.size()}">0</strong> |
+                Courses: <strong th:text="${preview.totalCoursesCount}">0</strong>
+                <span th:if="${preview.detectedStudentName != null}">
+                    | Student: <strong th:text="${preview.detectedStudentName}">Name</strong>
+                </span>
+                <span th:if="${preview.detectedStudentId != null}">
+                    | ID: <strong th:text="${preview.detectedStudentId}">ID</strong>
+                </span>
+            </div>
+
+            <div class="hstu-notice-amber mb-3" th:if="${preview.duplicateFileDetected}">
+                <strong th:text="${preview.duplicateWarning}">Duplicate import detected.</strong>
+            </div>
+
+            <form th:action="@{/import/confirm}" th:object="${preview}" method="post">
+                <input type="hidden" th:field="*{fileName}">
+                <input type="hidden" th:field="*{fileType}">
+                <input type="hidden" th:field="*{fileSha256}">
+                <input type="hidden" th:field="*{detectedStudentName}">
+                <input type="hidden" th:field="*{detectedStudentId}">
+                <input type="hidden" th:field="*{detectedDepartment}">
+                <input type="hidden" th:field="*{detectedSession}">
+                <input type="hidden" th:field="*{duplicateFileDetected}">
+
+                <div class="form-check mb-3" th:if="${preview.duplicateFileDetected}">
+                    <input class="form-check-input" type="checkbox" th:field="*{overwriteExistingOnConfirm}" id="overwriteCheck">
+                    <label class="form-check-label small fw-semibold" for="overwriteCheck">
+                        Update existing semesters if this file was already imported
+                    </label>
+                </div>
+
+                <div class="border p-3 mb-3" th:each="sem, sStat : *{semesters}">
+                    <div class="row g-2 align-items-end mb-2">
+                        <div class="col-md-4">
+                            <label class="form-label small mb-1">Program Title</label>
+                            <input type="text" class="form-control form-control-sm rounded-1"
+                                   th:field="*{semesters[__${sStat.index}__].programTitle}">
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <label class="form-label small mb-1">Level</label>
+                            <input type="number" min="1" max="6" class="form-control form-control-sm rounded-1"
+                                   th:field="*{semesters[__${sStat.index}__].levelNumber}" required>
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <label class="form-label small mb-1">Semester</label>
+                            <select class="form-select form-select-sm rounded-1"
+                                    th:field="*{semesters[__${sStat.index}__].semesterNumber}">
+                                <option value="1">I (1)</option>
+                                <option value="2">II (2)</option>
+                            </select>
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <label class="form-label small mb-1">Year</label>
+                            <input type="number" min="2000" max="2100" class="form-control form-control-sm rounded-1"
+                                   th:field="*{semesters[__${sStat.index}__].academicYear}" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">Status</label>
+                            <select class="form-select form-select-sm rounded-1"
+                                    th:field="*{semesters[__${sStat.index}__].publicationStatus}">
+                                <option th:each="p : ${publicationStatuses}" th:value="${p}" th:text="${p.label}">Published</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-danger py-2 small" th:if="${!sem.panelErrors.isEmpty()}">
+                        <ul class="mb-0 ps-3">
+                            <li th:each="pe : ${sem.panelErrors}" th:text="${pe}">Panel error</li>
+                        </ul>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered hstu-table align-middle">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ext ID</th>
+                                <th>Course Code</th>
+                                <th>Course Name</th>
+                                <th>Credit</th>
+                                <th>Type</th>
+                                <th>Repeat Status</th>
+                                <th>LG</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="course, cStat : *{semesters[__${sStat.index}__].courses}"
+                                th:classappend="${!course.rowErrors.isEmpty()} ? ' table-danger'">
+                                <td style="width: 55px;">
+                                    <input type="number" class="form-control form-control-sm rounded-1"
+                                           th:field="*{semesters[__${sStat.index}__].courses[__${cStat.index}__].serialNumber}">
+                                </td>
+                                <td style="width: 85px;">
+                                    <input type="text" class="form-control form-control-sm rounded-1" readonly
+                                           th:field="*{semesters[__${sStat.index}__].courses[__${cStat.index}__].externalRecordId}">
+                                </td>
+                                <td style="width: 110px;">
+                                    <input type="text" class="form-control form-control-sm rounded-1" required
+                                           th:field="*{semesters[__${sStat.index}__].courses[__${cStat.index}__].courseCode}">
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm rounded-1" required
+                                           th:field="*{semesters[__${sStat.index}__].courses[__${cStat.index}__].courseName}">
+                                    <div class="small text-danger mt-1" th:if="${!course.rowErrors.isEmpty()}">
+                                        <div th:each="re : ${course.rowErrors}" th:text="${re}">Row error</div>
+                                    </div>
+                                </td>
+                                <td style="width: 80px;">
+                                    <input type="number" step="0.25" min="0.25" max="20" class="form-control form-control-sm rounded-1" required
+                                           th:field="*{semesters[__${sStat.index}__].courses[__${cStat.index}__].credit}">
+                                </td>
+                                <td style="width: 125px;">
+                                    <select class="form-select form-select-sm rounded-1"
+                                            th:field="*{semesters[__${sStat.index}__].courses[__${cStat.index}__].courseType}">
+                                        <option th:each="t : ${courseTypes}" th:value="${t}" th:text="${t.label}">Theoretical</option>
+                                    </select>
+                                </td>
+                                <td style="width: 130px;">
+                                    <select class="form-select form-select-sm rounded-1"
+                                            th:field="*{semesters[__${sStat.index}__].courses[__${cStat.index}__].repeatStatus}">
+                                        <option th:each="r : ${repeatStatuses}" th:value="${r}" th:text="${r.label}">Regular</option>
+                                    </select>
+                                </td>
+                                <td style="width: 105px;">
+                                    <select class="form-select form-select-sm rounded-1"
+                                            th:field="*{semesters[__${sStat.index}__].courses[__${cStat.index}__].letterGrade}">
+                                        <option value="">- (Unpub)</option>
+                                        <option th:each="g : ${availableGrades}" th:value="${g.letterGrade}" th:text="${g.letterGrade}">A+</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/import}" class="btn btn-outline-secondary rounded-1">Cancel</a>
+                    <button type="submit" class="btn btn-hstu-green px-4">Confirm &amp; Store Imported Results</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import History -->
+    <div class="hstu-panel">
+        <div class="hstu-panel-heading-light">Import History</div>
+        <div class="hstu-panel-body">
+            <div class="table-responsive" th:if="${importHistory != null and !importHistory.isEmpty()}">
+                <table class="table table-bordered hstu-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>File Name</th>
+                        <th>Type</th>
+                        <th>Semesters</th>
+                        <th>Courses</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${importHistory}">
+                        <td class="small" th:text="${item.importedAt}">2026-12-08</td>
+                        <td class="fw-semibold" th:text="${item.fileName}">Myinfo.html</td>
+                        <td th:text="${item.fileType}">HTML</td>
+                        <td th:text="${item.importedSemestersCount}">4</td>
+                        <td th:text="${item.importedCoursesCount}">29</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${item.duplicateDetected} ? ' text-bg-warning' : ' text-bg-success'"
+                                  th:text="${item.statusMessage}">Imported</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-secondary mb-0" th:if="${importHistory == null or importHistory.isEmpty()}">
+                No imports recorded yet.
+            </p>
+        </div>
+    </div>
+</section>
+</body>
+</html>

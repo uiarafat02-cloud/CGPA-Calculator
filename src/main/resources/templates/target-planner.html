@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Target CGPA Planner', ~{::section})}">
+<body>
+<section>
+    <div class="alert alert-success alert-dismissible fade show rounded-1 mb-3" role="alert" th:if="${plannerSuccess}">
+        <span th:text="${plannerSuccess}">Saved.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div class="alert alert-danger rounded-1 mb-3" role="alert" th:if="${plannerError}" th:text="${plannerError}">
+        Error.
+    </div>
+
+    <!-- Feasibility & Required GPA Summary -->
+    <div class="row g-2 mb-3" th:if="${plannerResult != null and plannerResult.projection != null}">
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box stat-primary">
+                <div class="hstu-stat-label">Current CGPA</div>
+                <div class="hstu-stat-value" th:text="${#numbers.formatDecimal(plannerResult.projection.currentCgpa, 1, 2)}">0.00</div>
+                <div class="small text-secondary"
+                     th:text="${#numbers.formatDecimal(plannerResult.projection.currentCompletedCredits, 1, 2)} + ' credits'">0.00 credits</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Target CGPA</div>
+                <div class="hstu-stat-value" th:text="${#numbers.formatDecimal(plannerResult.projection.targetCgpa, 1, 2)}">3.50</div>
+                <div class="small text-secondary"
+                     th:text="'Total ' + ${#numbers.formatDecimal(plannerResult.projection.finalTotalCredits, 1, 2)} + ' cr'">Total 160.00 cr</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Required Future GPA</div>
+                <div class="hstu-stat-value"
+                     th:classappend="${plannerResult.projection.achievable} ? ' text-success' : ' text-danger'"
+                     th:text="${#numbers.formatDecimal(plannerResult.projection.requiredFutureGpa, 1, 2)}">3.65</div>
+                <div class="small text-secondary"
+                     th:text="'Across ' + ${#numbers.formatDecimal(plannerResult.projection.remainingCredits, 1, 2)} + ' rem. cr'">Across remaining cr</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Max Possible CGPA</div>
+                <div class="hstu-stat-value" th:text="${#numbers.formatDecimal(plannerResult.projection.maxPossibleCgpa, 1, 2)}">3.85</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3 rounded-1"
+         th:if="${plannerResult != null and plannerResult.projection != null}"
+         th:classappend="${plannerResult.projection.achievable} ? 'alert alert-success' : 'hstu-notice-amber'">
+        <strong th:text="${plannerResult.projection.achievable} ? 'Feasibility Status (Achievable):' : 'Feasibility Warning:'">Status:</strong>
+        <span th:text="${plannerResult.projection.explanation}">Explanation</span>
+    </div>
+
+    <div class="alert alert-info rounded-1 mb-3 small"
+         th:if="${plannerResult != null and plannerResult.customPlanWeightedCgpa != null}">
+        <strong>Custom Semester-by-Semester Weighted Projection:</strong>
+        Across <span th:text="${#numbers.formatDecimal(plannerResult.customPlanPlannedCredits, 1, 2)}">0.00</span> planned future credits
+        with expected SGPAs, your projected final CGPA is
+        <strong th:text="${#numbers.formatDecimal(plannerResult.customPlanWeightedCgpa, 1, 2)}">0.00</strong>
+        <span class="badge ms-1"
+              th:classappend="${plannerResult.customPlanAchievesTarget} ? ' text-bg-success' : ' text-bg-warning'"
+              th:text="${plannerResult.customPlanAchievesTarget} ? 'Meets Target' : 'Below Target'">Status</span>.
+    </div>
+
+    <div class="row g-3">
+        <!-- Planner Inputs & Unequal Credit Distribution -->
+        <div class="col-lg-8">
+            <div class="hstu-panel">
+                <div class="hstu-panel-heading d-flex justify-content-between align-items-center">
+                    <span>Target CGPA &amp; Remaining Semester Credit Planner</span>
+                    <form th:action="@{/planner/save-target}" method="post" class="d-inline-flex align-items-center gap-1">
+                        <input type="hidden" name="targetCgpa" th:value="${plannerForm.targetCgpa}" id="hiddenSaveTargetCgpa">
+                        <button type="submit" class="btn btn-sm btn-outline-light py-0">Save Target to Profile</button>
+                    </form>
+                </div>
+                <div class="hstu-panel-body">
+                    <form th:action="@{/planner}" th:object="${plannerForm}" method="post">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-semibold mb-1">Target CGPA</label>
+                                <input type="number" step="0.01" min="0" max="4" class="form-control form-control-sm rounded-1"
+                                       th:field="*{targetCgpa}" id="plannerTargetInput" required>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-semibold mb-1">Completed Credits</label>
+                                <input type="number" step="0.25" min="0" class="form-control form-control-sm rounded-1"
+                                       th:field="*{currentCompletedCredits}" required>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-semibold mb-1">Current Quality Points</label>
+                                <input type="number" step="0.01" min="0" class="form-control form-control-sm rounded-1"
+                                       th:field="*{currentQualityPoints}" required>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-semibold mb-1">Fallback Total Rem. Cr</label>
+                                <input type="number" step="0.25" min="0" class="form-control form-control-sm rounded-1"
+                                       th:field="*{customTotalRemainingCredits}">
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" th:field="*{useCustomSemesterCredits}" id="useCustomSemCheck">
+                            <label class="form-check-label small fw-semibold" for="useCustomSemCheck">
+                                Use custom per-semester credits
+                            </label>
+                        </div>
+
+                        <div class="table-responsive mb-2">
+                            <table class="table table-bordered hstu-table align-middle" id="futureSemestersTable">
+                                <thead>
+                                <tr>
+                                    <th>Future Semester Label</th>
+                                    <th style="width: 150px;">Credits</th>
+                                    <th style="width: 170px;">Expected SGPA (Optional)</th>
+                                    <th class="text-end" style="width: 90px;">Action</th>
+                                </tr>
+                                </thead>
+                                <tbody id="futureSemestersBody">
+                                <tr th:each="row, iter : *{futureSemesters}">
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm rounded-1"
+                                               th:name="|futureSemesters[${iter.index}].semesterLabel|"
+                                               th:value="${row.semesterLabel}" required>
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.25" min="0" max="40" class="form-control form-control-sm rounded-1"
+                                               th:name="|futureSemesters[${iter.index}].credits|"
+                                               th:value="${row.credits}" required>
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.01" min="0" max="4" placeholder="e.g. 3.50"
+                                               class="form-control form-control-sm rounded-1"
+                                               th:name="|futureSemesters[${iter.index}].expectedSgpa|"
+                                               th:value="${row.expectedSgpa}">
+                                    </td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger py-0 remove-future-row">Remove</button>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <button type="button" id="addFutureSemBtn" class="btn btn-sm btn-outline-primary rounded-1">
+                                + Add Future Semester
+                            </button>
+                            <button type="submit" class="btn btn-hstu-green btn-sm px-4">Calculate Target Plan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Future Scenario Matrix -->
+        <div class="col-lg-4">
+            <div class="hstu-panel">
+                <div class="hstu-panel-heading-light">Future GPA Scenarios</div>
+                <div class="hstu-panel-body" th:if="${plannerResult != null and plannerResult.projection != null}">
+                    <p class="small text-secondary mb-2">
+                        Remaining credits:
+                        <strong th:text="${#numbers.formatDecimal(plannerResult.projection.remainingCredits, 1, 2)}">0.00</strong>
+                    </p>
+                    <div class="table-responsive" th:if="${!plannerResult.projection.scenarios.isEmpty()}">
+                        <table class="table table-bordered hstu-table align-middle">
+                            <thead>
+                            <tr>
+                                <th>Avg. Future GPA</th>
+                                <th>Final CGPA</th>
+                                <th>Target?</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="sc : ${plannerResult.projection.scenarios}">
+                                <td class="fw-semibold" th:text="${#numbers.formatDecimal(sc.assumedFutureGpa, 1, 2)}">3.75</td>
+                                <td class="fw-bold" th:text="${#numbers.formatDecimal(sc.projectedFinalCgpa, 1, 2)}">3.52</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${sc.meetsTarget} ? ' text-bg-success' : ' text-bg-secondary'"
+                                          th:text="${sc.meetsTarget} ? 'Meets' : 'Short'">Meets</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="small text-secondary mb-0" th:if="${plannerResult.projection.scenarios.isEmpty()}">
+                        Increase remaining credits above 0.00 to evaluate future GPA scenarios.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const targetInput = document.getElementById("plannerTargetInput");
+            const hiddenTarget = document.getElementById("hiddenSaveTargetCgpa");
+            if (targetInput && hiddenTarget) {
+                targetInput.addEventListener("input", () => {
+                    hiddenTarget.value = targetInput.value;
+                });
+            }
+
+            const tbody = document.getElementById("futureSemestersBody");
+            const addBtn = document.getElementById("addFutureSemBtn");
+
+            function reindexRows() {
+                const rows = tbody.querySelectorAll("tr");
+                rows.forEach((tr, idx) => {
+                    const inputs = tr.querySelectorAll("input");
+                    if (inputs[0]) inputs[0].name = "futureSemesters[" + idx + "].semesterLabel";
+                    if (inputs[1]) inputs[1].name = "futureSemesters[" + idx + "].credits";
+                    if (inputs[2]) inputs[2].name = "futureSemesters[" + idx + "].expectedSgpa";
+                });
+            }
+
+            if (tbody) {
+                tbody.addEventListener("click", (e) => {
+                    if (e.target.classList.contains("remove-future-row")) {
+                        e.target.closest("tr").remove();
+                        reindexRows();
+                    }
+                });
+            }
+
+            if (addBtn && tbody) {
+                addBtn.addEventListener("click", () => {
+                    const idx = tbody.querySelectorAll("tr").length;
+                    const tr = document.createElement("tr");
+
+                    const tdLabel = document.createElement("td");
+                    const inpLabel = document.createElement("input");
+                    inpLabel.type = "text";
+                    inpLabel.className = "form-control form-control-sm rounded-1";
+                    inpLabel.name = "futureSemesters[" + idx + "].semesterLabel";
+                    inpLabel.value = "Future Semester " + (idx + 1);
+                    inpLabel.required = true;
+                    tdLabel.appendChild(inpLabel);
+
+                    const tdCredits = document.createElement("td");
+                    const inpCredits = document.createElement("input");
+                    inpCredits.type = "number";
+                    inpCredits.step = "0.25";
+                    inpCredits.min = "0";
+                    inpCredits.max = "40";
+                    inpCredits.className = "form-control form-control-sm rounded-1";
+                    inpCredits.name = "futureSemesters[" + idx + "].credits";
+                    inpCredits.value = "20.00";
+                    inpCredits.required = true;
+                    tdCredits.appendChild(inpCredits);
+
+                    const tdSgpa = document.createElement("td");
+                    const inpSgpa = document.createElement("input");
+                    inpSgpa.type = "number";
+                    inpSgpa.step = "0.01";
+                    inpSgpa.min = "0";
+                    inpSgpa.max = "4";
+                    inpSgpa.placeholder = "e.g. 3.50";
+                    inpSgpa.className = "form-control form-control-sm rounded-1";
+                    inpSgpa.name = "futureSemesters[" + idx + "].expectedSgpa";
+                    tdSgpa.appendChild(inpSgpa);
+
+                    const tdAct = document.createElement("td");
+                    tdAct.className = "text-end";
+                    const remBtn = document.createElement("button");
+                    remBtn.type = "button";
+                    remBtn.className = "btn btn-sm btn-outline-danger py-0 remove-future-row";
+                    remBtn.textContent = "Remove";
+                    tdAct.appendChild(remBtn);
+
+                    tr.appendChild(tdLabel);
+                    tr.appendChild(tdCredits);
+                    tr.appendChild(tdSgpa);
+                    tr.appendChild(tdAct);
+                    tbody.appendChild(tr);
+                });
+            }
+        });
+    </script>
+</section>
+</body>
+</html>

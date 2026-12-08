@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Semester Results', ~{::section})}">
+<body>
+<section>
+    <div class="alert alert-success alert-dismissible fade show rounded-1 mb-3" role="alert" th:if="${semesterSuccess}">
+        <span th:text="${semesterSuccess}">Done.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div class="alert alert-danger rounded-1 mb-3" role="alert" th:if="${semesterError}" th:text="${semesterError}">
+        Error.
+    </div>
+
+    <div class="row g-3">
+        <!-- Recorded Semesters List -->
+        <div class="col-lg-8">
+            <div class="hstu-panel h-100">
+                <div class="hstu-panel-heading d-flex justify-content-between align-items-center">
+                    <span>Academic Semesters</span>
+                    <a th:href="@{/import}" class="btn btn-sm btn-hstu-green">Import Results</a>
+                </div>
+                <div class="hstu-panel-body">
+                    <div class="table-responsive" th:if="${storedSemesters != null and !storedSemesters.isEmpty()}">
+                        <table class="table table-bordered hstu-table align-middle">
+                            <thead>
+                            <tr>
+                                <th>Semester</th>
+                                <th>Courses</th>
+                                <th>Credits</th>
+                                <th>Passed Cr (%)</th>
+                                <th>SGPA</th>
+                                <th>Status / Promotion</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="sem : ${storedSemesters}">
+                                <td>
+                                    <a class="fw-bold text-decoration-none" th:href="@{/semesters/{id}(id=${sem.id})}"
+                                       th:text="${sem.semesterKey}">Level 1 Semester I (2024)</a>
+                                    <div class="small text-secondary" th:if="${sem.programTitle != null and !sem.programTitle.isBlank()}"
+                                         th:text="${sem.programTitle}">Academic Program</div>
+                                </td>
+                                <td th:text="${sem.courses.size()}">9</td>
+                                <td th:with="sum=${semesterSummaryMap[sem.id]}"
+                                    th:text="${sum != null} ? ${#numbers.formatDecimal(sum.registeredCredits, 1, 2)} : '0.00'">19.00</td>
+                                <td th:with="sum=${semesterSummaryMap[sem.id]}"
+                                    th:text="${sum != null and sum.promoted != null} ? (${sum.promoted == false and sum.passPercentage != null} ? (${#numbers.formatDecimal(sum.passedCredits, 1, 2)} + ' / ' + ${#numbers.formatDecimal(sum.registeredCredits, 1, 2)} + ' (' + ${#numbers.formatDecimal(sum.passPercentage, 1, 1)} + '%)') : (${#numbers.formatDecimal(sum.passedCredits, 1, 2)} + ' / ' + ${#numbers.formatDecimal(sum.registeredCredits, 1, 2)})) : '--'">--</td>
+                                <td class="fw-bold"
+                                    th:with="sum=${semesterSummaryMap[sem.id]}"
+                                    th:text="${sum != null and sum.sgpa != null} ? ${#numbers.formatDecimal(sum.sgpa, 1, 2)} : '--'">2.97</td>
+                                <td th:with="sum=${semesterSummaryMap[sem.id]}">
+                                    <span class="badge me-1"
+                                          th:classappend="${sem.publicationStatus.name() == 'PUBLISHED'} ? ' text-bg-success' : ' text-bg-secondary'"
+                                          th:text="${sem.publicationStatus.label}">Published</span>
+                                    <span class="badge"
+                                          th:if="${sum != null}"
+                                          th:classappend="${sum.promoted != null} ? (${sum.promoted} ? ' text-bg-primary' : ' text-bg-danger') : ' text-bg-secondary'"
+                                          th:text="${sum.promoted != null} ? (${sum.promoted} ? 'Promoted' : 'Not Promoted') : 'Pending'">Pending</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/semesters/{id}(id=${sem.id})}" class="btn btn-sm btn-hstu-green py-0">View Result</a>
+                                    <form th:action="@{/semesters/{id}/delete(id=${sem.id})}" method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete this semester and all its courses?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 rounded-1">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-info small mb-0" th:if="${storedSemesters == null or storedSemesters.isEmpty()}">
+                        No semesters recorded yet for this student profile. Import a MyInfo HTML/MHT file or add a semester on the right.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add New Semester -->
+        <div class="col-lg-4">
+            <div class="hstu-panel h-100">
+                <div class="hstu-panel-heading-light">Add New Semester</div>
+                <div class="hstu-panel-body">
+                    <form th:action="@{/semesters}" method="post" class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Level</label>
+                            <select name="levelNumber" class="form-select form-select-sm rounded-1" required>
+                                <option value="1" th:selected="${prefillLevel == 1}">Level 1</option>
+                                <option value="2" th:selected="${prefillLevel == 2}">Level 2</option>
+                                <option value="3" th:selected="${prefillLevel == 3}">Level 3</option>
+                                <option value="4" th:selected="${prefillLevel == 4}">Level 4</option>
+                                <option value="5" th:selected="${prefillLevel == 5}">Level 5</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Semester</label>
+                            <select name="semesterNumber" class="form-select form-select-sm rounded-1" required>
+                                <option value="1" th:selected="${prefillSemester == 1}">Semester I</option>
+                                <option value="2" th:selected="${prefillSemester == 2}">Semester II</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Academic Year</label>
+                            <input name="academicYear" type="number" min="2000" max="2100" value="2025"
+                                   class="form-control form-control-sm rounded-1" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Status</label>
+                            <select name="publicationStatus" class="form-select form-select-sm rounded-1">
+                                <option th:each="p : ${publicationStatuses}" th:value="${p}" th:text="${p.label}">Published</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small mb-1">Program Title (Optional)</label>
+                            <input name="programTitle" type="text" placeholder="B.Sc. (Engineering) in CSE"
+                                   class="form-control form-control-sm rounded-1">
+                        </div>
+                        <div class="col-12 mt-2">
+                            <button type="submit" class="btn btn-hstu-green btn-sm w-100">Create Semester</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

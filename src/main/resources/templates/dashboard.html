@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Academic Dashboard', ~{::section})}">
+<body>
+<section>
+    <div class="alert alert-success alert-dismissible fade show rounded-1 mb-3" role="alert" th:if="${settingsSuccess}">
+        <span th:text="${settingsSuccess}">Updated.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- 8 Required Academic Summary Metrics -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box stat-primary">
+                <div class="hstu-stat-label">Overall CGPA</div>
+                <div class="hstu-stat-value"
+                     th:text="${summary != null} ? ${#numbers.formatDecimal(summary.overallCgpa, 1, 2)} : '0.00'">0.00</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Completed Credits</div>
+                <div class="hstu-stat-value"
+                     th:text="${summary != null} ? ${#numbers.formatDecimal(summary.totalIncludedCredits, 1, 2)} : '0.00'">0.00</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Registered Credits</div>
+                <div class="hstu-stat-value"
+                     th:text="${summary != null} ? ${#numbers.formatDecimal(summary.totalRegisteredCredits, 1, 2)} : '0.00'">0.00</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Completed Semesters</div>
+                <div class="hstu-stat-value"
+                     th:text="${summary != null} ? ${summary.completedSemestersCount} : '0'">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Remaining Semesters</div>
+                <div class="hstu-stat-value"
+                     th:text="${summary != null} ? ${summary.remainingSemestersCount} : '8'">8</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Current Level / Sem</div>
+                <div class="hstu-stat-value fs-5"
+                     th:text="${summary != null} ? ${summary.currentStandingShort} : 'Level 1, Sem I'">Level 1, Sem I</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Latest SGPA</div>
+                <div class="hstu-stat-value"
+                     th:text="${summary != null and summary.latestSemesterGpa != null} ? ${#numbers.formatDecimal(summary.latestSemesterGpa, 1, 2)} : '--'">--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Best SGPA</div>
+                <div class="hstu-stat-value"
+                     th:text="${summary != null and summary.bestSemesterGpa != null} ? ${#numbers.formatDecimal(summary.bestSemesterGpa, 1, 2)} : '--'">--</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Semester Progression Status Banner -->
+    <div class="alert rounded-1 mb-3 small" role="alert"
+         th:if="${summary != null}"
+         th:classappend="${summary.standingPromoted != null} ? (${summary.standingPromoted} ? ' alert-success' : ' alert-danger') : ' alert-info'">
+        <strong>Promotion Status:</strong>
+        <span th:if="${summary.standingPromoted == true}"
+              th:text="${summary.graduationStatus == 'MASTERS_GRADUATE'} ? 'Master''s Graduate' : (${summary.graduationStatus == 'GRADUATE'} ? 'Graduate' : 'Promoted')">Promoted</span>
+        <span th:if="${summary.standingPromoted == false}">Not Promoted</span>
+        <span th:if="${summary.standingPromoted == null}">Pending</span>
+    </div>
+
+    <!-- 8 Undergraduate Semester Cards -->
+    <div class="hstu-panel">
+        <div class="hstu-panel-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>Semester Results</span>
+            <div class="d-flex flex-wrap gap-2 no-print">
+                <a th:href="@{/export/csv}" class="btn btn-sm btn-outline-light py-0">CSV</a>
+                <a th:href="@{/export/pdf}" class="btn btn-sm btn-outline-light py-0">PDF</a>
+                <a th:href="@{/export/json}" class="btn btn-sm btn-outline-light py-0">JSON Backup</a>
+                <button type="button" class="btn btn-sm btn-outline-light py-0" onclick="window.print()">Print Summary</button>
+                <a th:href="@{/import}" class="btn btn-sm btn-hstu-green">Import Results</a>
+            </div>
+        </div>
+        <div class="hstu-panel-body">
+            <div class="row g-2">
+                <div class="col-md-6" th:each="card : ${semesterCards}">
+                    <div class="hstu-result-row h-100">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="hstu-sky-tile">
+                                <div class="hstu-sky-tile-main" th:text="'L' + ${card.levelNumber}">L1</div>
+                                <div class="hstu-sky-tile-sub"
+                                     th:text="'Sem ' + (${card.semesterNumber == 2} ? 'II' : 'I')">Sem I</div>
+                            </div>
+                            <div>
+                                <div class="fw-bold" th:text="${card.semesterName}">Level 1 Semester I</div>
+                                <div class="small text-secondary">
+                                    SGPA:
+                                    <strong th:text="${card.gpa != null} ? ${#numbers.formatDecimal(card.gpa, 1, 2)} : '--'">--</strong>
+                                    &nbsp;|&nbsp;
+                                    Credits: <strong th:text="${#numbers.formatDecimal(card.credits, 1, 2)}">0.00</strong>
+                                    <span th:if="${card.promoted == false and card.passPercentage != null}">
+                                        &nbsp;|&nbsp;
+                                        Passed: <strong th:text="${#numbers.formatDecimal(card.passedCredits, 1, 2)} + '/' + ${#numbers.formatDecimal(card.credits, 1, 2)} + ' (' + ${#numbers.formatDecimal(card.passPercentage, 1, 1)} + '%)'">0/0</strong>
+                                    </span>
+                                    &nbsp;|&nbsp;
+                                    <span th:text="${card.resultStatus}">Not Recorded</span>
+                                </div>
+                                <div class="small fw-semibold"
+                                     th:if="${card.primarySemesterId != null}"
+                                     th:classappend="${card.promoted != null} ? (${card.promoted} ? ' text-success' : ' text-danger') : ' text-secondary'"
+                                     th:text="${card.promoted != null} ? (${card.promoted} ? 'Promoted' : 'Not Promoted') : 'Pending'">Pending</div>
+                                <div class="small text-primary" th:if="${card.academicYearCount > 1}"
+                                     th:text="${card.academicYearCount} + ' academic years recorded'"></div>
+                            </div>
+                        </div>
+                        <a class="btn btn-sm btn-hstu-green text-nowrap"
+                           th:href="${card.primarySemesterId != null} ? @{/semesters/{id}(id=${card.primarySemesterId})} : @{/semesters(level=${card.levelNumber}, semester=${card.semesterNumber})}"
+                           th:text="${card.primarySemesterId != null} ? 'View Result' : 'Add Result'">View Result</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 Dynamic Chart.js Performance Charts -->
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="hstu-panel h-100 mb-0">
+                <div class="hstu-panel-heading-light">1. Semester GPA (SGPA) Progression</div>
+                <div class="hstu-panel-body">
+                    <canvas id="sgpaProgressionChart" height="190"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="hstu-panel h-100 mb-0">
+                <div class="hstu-panel-heading-light">2. Cumulative CGPA Progression</div>
+                <div class="hstu-panel-body">
+                    <canvas id="cumulativeCgpaChart" height="190"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="hstu-panel h-100 mb-0">
+                <div class="hstu-panel-heading-light">3. Completed Credit Progress</div>
+                <div class="hstu-panel-body">
+                    <canvas id="creditProgressChart" height="190"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="hstu-panel h-100 mb-0">
+                <div class="hstu-panel-heading-light">4. Target CGPA vs. Actual CGPA</div>
+                <div class="hstu-panel-body">
+                    <canvas id="targetVsActualChart" height="190"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof Chart === "undefined") {
+                return;
+            }
+            const chartData = /*[[${chartData}]]*/ {
+                semesterLabels: [],
+                semesterSgpas: [],
+                cumulativeCgpas: [],
+                completedCredits: 0,
+                remainingCredits: 160,
+                actualCgpa: 0,
+                targetCgpa: 3.5
+            };
+
+            const labels = chartData.semesterLabels && chartData.semesterLabels.length > 0
+                ? chartData.semesterLabels
+                : ["No Published Semesters"];
+            const sgpas = chartData.semesterSgpas && chartData.semesterSgpas.length > 0
+                ? chartData.semesterSgpas
+                : [0];
+            const cgpas = chartData.cumulativeCgpas && chartData.cumulativeCgpas.length > 0
+                ? chartData.cumulativeCgpas
+                : [0];
+
+            new Chart(document.getElementById("sgpaProgressionChart"), {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Semester GPA (SGPA)",
+                        data: sgpas,
+                        backgroundColor: "#0060b1"
+                    }]
+                },
+                options: { scales: { y: { min: 0, max: 4 } } }
+            });
+
+            new Chart(document.getElementById("cumulativeCgpaChart"), {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Cumulative CGPA",
+                        data: cgpas,
+                        borderColor: "#004890",
+                        backgroundColor: "rgba(0, 96, 177, 0.12)",
+                        fill: true,
+                        tension: 0.2
+                    }]
+                },
+                options: { scales: { y: { min: 0, max: 4 } } }
+            });
+
+            new Chart(document.getElementById("creditProgressChart"), {
+                type: "doughnut",
+                data: {
+                    labels: ["Completed Credits", "Remaining Program Credits"],
+                    datasets: [{
+                        data: [chartData.completedCredits || 0, chartData.remainingCredits || 0],
+                        backgroundColor: ["#2e7d32", "#cfd8e3"]
+                    }]
+                }
+            });
+
+            new Chart(document.getElementById("targetVsActualChart"), {
+                type: "bar",
+                data: {
+                    labels: ["Actual CGPA", "Target CGPA"],
+                    datasets: [{
+                        label: "GPA (4.00 Scale)",
+                        data: [chartData.actualCgpa || 0, chartData.targetCgpa || 0],
+                        backgroundColor: ["#0060b1", "#2e7d32"]
+                    }]
+                },
+                options: { scales: { y: { min: 0, max: 4 } } }
+            });
+        });
+    </script>
+</section>
+</body>
+</html>

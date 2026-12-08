@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Help & Guidelines', ~{::section})}">
+<body>
+<section>
+    <div class="hstu-panel">
+        <div class="hstu-panel-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>How to Import Examination Results from MyInfo</span>
+            <a href="https://myinfo.hstu.ac.bd/home/past_examinations"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-sm btn-hstu-green">
+                Open MyInfo Portal
+            </a>
+        </div>
+        <div class="hstu-panel-body">
+            <p class="small mb-3">
+                Direct MyInfo Results Link:
+                <a href="https://myinfo.hstu.ac.bd/home/past_examinations"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="fw-semibold">https://myinfo.hstu.ac.bd/home/past_examinations</a>
+            </p>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="hstu-panel h-100 mb-0">
+                        <div class="hstu-panel-heading-light">Mobile Users (Android)</div>
+                        <div class="hstu-panel-body small">
+                            <ol class="mb-0 ps-3">
+                                <li class="mb-1">
+                                    Tap
+                                    <a href="https://myinfo.hstu.ac.bd/home/past_examinations"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="fw-semibold">myinfo.hstu.ac.bd/home/past_examinations</a>
+                                    in <strong>Chrome</strong>, <strong>Edge</strong>, or <strong>Brave</strong> and sign in until your semester result tables load.
+                                </li>
+                                <li class="mb-1">
+                                    Tap the browser <strong>3-dot menu (&#8942;)</strong> at the top-right and tap the <strong>Download icon (&#8595;)</strong>
+                                    <em>(in Samsung Internet, tap Menu &rarr; Save webpage)</em>.
+                                </li>
+                                <li class="mb-1">Wait for the page to save as an <strong>.mhtml</strong> or <strong>.mht</strong> file in your phone's <strong>Downloads</strong> folder.</li>
+                                <li>
+                                    Come back to <a th:href="@{/import}" class="fw-semibold">Import Results</a>, select the saved <strong>.mhtml / .mht</strong> file from <strong>Downloads</strong>, and tap <strong>Parse &amp; Preview</strong>.
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="hstu-panel h-100 mb-0">
+                        <div class="hstu-panel-heading-light">Desktop / Laptop Users (PC &amp; Mac)</div>
+                        <div class="hstu-panel-body small">
+                            <ol class="mb-0 ps-3">
+                                <li class="mb-1">
+                                    Open
+                                    <a href="https://myinfo.hstu.ac.bd/home/past_examinations"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="fw-semibold">myinfo.hstu.ac.bd/home/past_examinations</a>
+                                    and sign in to view your Past Examinations.
+                                </li>
+                                <li class="mb-1">Press <strong>Ctrl + S</strong> (Windows/Linux) or <strong>Cmd + S</strong> (Mac).</li>
+                                <li class="mb-1">Save as <strong>Webpage, Complete (.html)</strong>, <strong>Webpage, HTML Only (.html)</strong>, or <strong>Webpage, Single File (.mht / .mhtml)</strong>.</li>
+                                <li>
+                                    Open <a th:href="@{/import}" class="fw-semibold">Import Results</a>, upload the saved file, verify parsed courses, and confirm.
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hstu-notice-amber mb-3 small">
+                <strong>iPhone / iPad (iOS) Note:</strong> Safari saves webpages as <code>.webarchive</code> by default rather than standard <code>.html</code> or <code>.mhtml</code>. On iOS, import your file once from an Android phone or computer and transfer it via <strong>Settings &rarr; Download JSON Backup</strong> / <strong>Restore JSON</strong>, or enter courses manually under Import Results.
+            </div>
+
+            <div class="alert alert-info small mb-0">
+                <strong>Privacy:</strong> Your MyInfo password and session cookies are never requested or stored.
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

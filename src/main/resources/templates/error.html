@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('System Notice', ~{::section})}">
+<body>
+<section>
+    <div class="hstu-panel border-danger">
+        <div class="hstu-panel-heading bg-danger border-danger" th:text="${errorTitle} ?: 'Application Error'">Application Error</div>
+        <div class="hstu-panel-body">
+            <p class="mb-3" th:text="${errorMessage} ?: 'An unexpected error occurred.'">An unexpected error occurred.</p>
+            <ul class="small text-danger mb-3" th:if="${errorDetails != null and !errorDetails.isEmpty()}">
+                <li th:each="d : ${errorDetails}" th:text="${d}">Detail</li>
+            </ul>
+            <a th:href="@{/}" class="btn btn-hstu-primary btn-sm">Return to Dashboard</a>
+        </div>
+    </div>
+</section>
+</body>
+</html>

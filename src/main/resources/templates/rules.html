@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Conditions & Rules', ~{::section})}">
+<body>
+<section>
+    <div class="hstu-panel">
+        <div class="hstu-panel-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>Calculation Conditions &amp; Academic Rules</span>
+            <a th:href="@{/help}" class="btn btn-sm btn-outline-light py-0">Back to Help</a>
+        </div>
+        <div class="hstu-panel-body">
+            <p class="small text-secondary mb-3">
+                Summary of all grading, eligibility, promotion, and CGPA calculation rules applied across HSTU Smart CGPA.
+            </p>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="hstu-panel h-100 mb-0">
+                        <div class="hstu-panel-heading-light">1. HSTU Grading Scale</div>
+                        <div class="hstu-panel-body small">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-sm hstu-table align-middle mb-2">
+                                    <thead>
+                                    <tr><th>Letter Grade</th><th>Grade Point</th><th>Standing</th></tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr><td class="fw-semibold">A+</td><td>4.00</td><td>Passed</td></tr>
+                                    <tr><td class="fw-semibold">A</td><td>3.75</td><td>Passed</td></tr>
+                                    <tr><td class="fw-semibold">A-</td><td>3.50</td><td>Passed</td></tr>
+                                    <tr><td class="fw-semibold">B+</td><td>3.25</td><td>Passed</td></tr>
+                                    <tr><td class="fw-semibold">B</td><td>3.00</td><td>Passed</td></tr>
+                                    <tr><td class="fw-semibold">B-</td><td>2.75</td><td>Passed</td></tr>
+                                    <tr><td class="fw-semibold">C+</td><td>2.50</td><td>Passed</td></tr>
+                                    <tr><td class="fw-semibold">C</td><td>2.25</td><td>Passed</td></tr>
+                                    <tr><td class="fw-semibold">D</td><td>2.00</td><td>Passed</td></tr>
+                                    <tr><td class="fw-semibold text-danger">F</td><td>0.00</td><td class="text-danger fw-semibold">Failed</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="mb-0 text-secondary">
+                                Courses with blank, <code>-</code>, or <code>N/A</code> grades are treated as <strong>Pending / Unpublished</strong> and excluded from SGPA and CGPA until published.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="hstu-panel h-100 mb-0">
+                        <div class="hstu-panel-heading-light">2. SGPA &amp; CGPA Formula</div>
+                        <div class="hstu-panel-body small">
+                            <ul class="mb-3 ps-3">
+                                <li class="mb-2">
+                                    <strong>Quality Points (QP):</strong> <code>Course Credit &times; Effective Grade Point</code>.
+                                </li>
+                                <li class="mb-2">
+                                    <strong>Semester GPA (SGPA):</strong> Total semester Quality Points divided by total graded credits in that semester (rounded to 2 decimal places).
+                                </li>
+                                <li class="mb-2">
+                                    <strong>Overall CGPA:</strong> Total included Quality Points across all semesters divided by total included graded credits (rounded to 2 decimal places).
+                                </li>
+                                <li>
+                                    <strong>Failed Courses (F):</strong> Count toward attempted/graded credits with <code>0.00</code> quality points and are tracked under <strong>Failed Credits</strong> until passed via Repeat.
+                                </li>
+                            </ul>
+
+                            <div class="border-top pt-2">
+                                <div class="fw-semibold mb-1">3. Multi-Attempt Repeat Policies (Settings)</div>
+                                <ul class="mb-0 ps-3">
+                                    <li class="mb-1"><strong>Count all attempts (Default):</strong> Every graded attempt of a course code across semesters counts in cumulative CGPA.</li>
+                                    <li class="mb-1"><strong>Replace with latest attempt:</strong> Only the latest chronological attempt for a repeated course code is included.</li>
+                                    <li><strong>Keep best grade:</strong> Only the attempt with the highest effective grade point for that course code is included.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="hstu-panel h-100 mb-0">
+                        <div class="hstu-panel-heading-light">4. Improvement Examination Conditions</div>
+                        <div class="hstu-panel-body small">
+                            <ul class="mb-0 ps-3">
+                                <li class="mb-2">
+                                    <strong>Eligibility:</strong> Available only for passed courses whose original grade point is strictly below <strong>2.75 (B-)</strong> — specifically <code>C+ (2.50)</code>, <code>C (2.25)</code>, or <code>D (2.00)</code>.
+                                </li>
+                                <li class="mb-2">
+                                    <strong>Not Eligible:</strong> Courses with <code>B- (2.75)</code> or higher cannot take Improvement. Failed courses (<code>F</code>) cannot take Improvement and must use Repeat.
+                                </li>
+                                <li class="mb-2">
+                                    <strong>When Improved:</strong> If the new Improvement grade point is strictly higher than the original grade point, the new grade becomes the effective grade.
+                                </li>
+                                <li>
+                                    <strong>Original Retained:</strong> If the new grade is equal to or lower than the original grade, the original grade is safely retained.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="hstu-panel h-100 mb-0">
+                        <div class="hstu-panel-heading-light">5. Repeat Examination Conditions</div>
+                        <div class="hstu-panel-body small">
+                            <ul class="mb-0 ps-3">
+                                <li class="mb-2">
+                                    <strong>Eligibility:</strong> Available strictly for courses with an original grade of <strong>F (0.00)</strong>. Passed courses cannot be retaken as Repeat.
+                                </li>
+                                <li class="mb-2">
+                                    <strong>When Passed:</strong> Achieving <code>D (2.00)</code> or higher clears the fail, updates the effective grade to the Repeat grade, and removes those credits from Failed Credits.
+                                </li>
+                                <li>
+                                    <strong>When Failed Again:</strong> Scoring <code>F (0.00)</code> keeps the effective grade as <code>F</code>.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="hstu-panel h-100 mb-0">
+                        <div class="hstu-panel-heading-light">6. Semester Promotion &amp; Graduation Rules</div>
+                        <div class="hstu-panel-body small">
+                            <ul class="mb-0 ps-3">
+                                <li class="mb-2">
+                                    <strong>50% Credit Pass Rule:</strong> Passing at least <strong>50%</strong> of a semester's registered credits promotes the student to the next semester slot. Passing below 50% holds progression at the same semester.
+                                </li>
+                                <li class="mb-2">
+                                    <strong>4-Year Undergraduate:</strong> Passing <strong>Level 4 Semester II</strong> (&ge; 50% credits) marks graduation completion.
+                                </li>
+                                <li class="mb-2">
+                                    <strong>5-Year Undergraduate (B.Arch / DVM):</strong> Graduation is evaluated at <strong>Level 5 Semester II</strong>.
+                                </li>
+                                <li>
+                                    <strong>Master's Programs:</strong> Graduation is evaluated at <strong>Level 2 Semester II</strong> (or higher).
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="hstu-panel h-100 mb-0">
+                        <div class="hstu-panel-heading-light">7. Target Planner, Simulator &amp; Data Privacy</div>
+                        <div class="hstu-panel-body small">
+                            <ul class="mb-0 ps-3">
+                                <li class="mb-2">
+                                    <strong>Required GPA Calculation:</strong> <code>(Target CGPA &times; Total Degree Credits &minus; Current Quality Points) / Remaining Credits</code>. Values above <code>4.00</code> trigger a feasibility warning showing your maximum achievable CGPA.
+                                </li>
+                                <li class="mb-2">
+                                    <strong>What-If Grade Simulator:</strong> Changes remain temporary previews until you press <strong>Save Changes</strong>.
+                                </li>
+                                <li>
+                                    <strong>Local Privacy:</strong> All MyInfo file parsing, profiles, and calculations run locally on your device.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

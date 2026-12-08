@@ -1,0 +1,8 @@
+{
+  "name": "Remix HSTU Smart CGPA",
+  "description": "Student Academic Performance Calculator for Hajee Mohammad Danesh Science and Technology University (HSTU), Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.vercel
+.aistudio/
+.DS_Store
+Thumbs.db
+*.log
+*.db
+*.sqlite
+.env*
+!.env.example
+target/
+data/

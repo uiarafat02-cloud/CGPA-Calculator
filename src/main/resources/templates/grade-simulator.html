@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('What-If Grade Simulator', ~{::section})}">
+<body>
+<section>
+    <div class="alert alert-success alert-dismissible fade show rounded-1 mb-3" role="alert" th:if="${simulatorSuccess}">
+        <span th:text="${simulatorSuccess}">Saved.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div class="alert alert-danger rounded-1 mb-3" role="alert" th:if="${simulatorError}" th:text="${simulatorError}">
+        Error.
+    </div>
+
+    <!-- Non-destructive notice -->
+    <div class="alert alert-info rounded-1 mb-3 small">
+        Simulated grades do not modify saved records until you click <strong>Save Changes to Records</strong>.
+    </div>
+
+    <!-- Actual vs Simulated Metrics -->
+    <div class="row g-2 mb-3" th:if="${simResult != null}">
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Actual CGPA</div>
+                <div class="hstu-stat-value" th:text="${#numbers.formatDecimal(simResult.actualSummary.overallCgpa, 1, 2)}">3.02</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box stat-primary">
+                <div class="hstu-stat-label">Simulated CGPA</div>
+                <div class="hstu-stat-value" th:text="${#numbers.formatDecimal(simResult.simulatedSummary.overallCgpa, 1, 2)}">3.02</div>
+                <div class="small text-secondary"
+                     th:text="${simResult.modifiedCourseCount} + ' modified'">0 modified</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">CGPA Change</div>
+                <div class="hstu-stat-value"
+                     th:classappend="${simResult.cgpaDelta.signum() > 0} ? ' text-success' : (${simResult.cgpaDelta.signum() < 0} ? ' text-danger' : '')"
+                     th:text="(${simResult.cgpaDelta.signum() > 0} ? '+' : '') + ${#numbers.formatDecimal(simResult.cgpaDelta, 1, 2)}">+0.00</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="hstu-stat-box">
+                <div class="hstu-stat-label">Target CGPA Impact</div>
+                <div class="hstu-stat-value fs-5"
+                     th:classappend="${simResult.meetsTargetAfterSimulation} ? ' text-success' : ' text-warning'"
+                     th:text="${simResult.meetsTargetAfterSimulation} ? 'Meets Target' : 'Below Target'">Below Target</div>
+                <div class="small text-secondary"
+                     th:text="'Goal: ' + ${#numbers.formatDecimal(simResult.targetCgpa, 1, 2)}">Goal: 3.50</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hstu-panel" th:if="${storedSemesters == null or storedSemesters.isEmpty()}">
+        <div class="hstu-panel-heading">No Courses Available for Simulation</div>
+        <div class="hstu-panel-body">
+            <p class="small mb-2">Import a MyInfo result file or add courses under Semester Results first.</p>
+            <a th:href="@{/import}" class="btn btn-sm btn-hstu-green">Import MyInfo File</a>
+        </div>
+    </div>
+
+    <form id="simulatorForm" th:if="${storedSemesters != null and !storedSemesters.isEmpty()}"
+          th:action="@{/simulator/run}" method="post">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-hstu-primary btn-sm px-3">Run What-If Simulation</button>
+                <a th:href="@{/simulator}" class="btn btn-outline-secondary btn-sm rounded-1">Reset Simulation</a>
+            </div>
+            <button type="submit"
+                    th:formaction="@{/simulator/save}"
+                    class="btn btn-hstu-green btn-sm"
+                    onclick="return confirm('Save all simulated grade changes permanently to the database?');">
+                Save Changes to Records
+            </button>
+        </div>
+
+        <div class="hstu-panel" th:each="sem : ${storedSemesters}"
+             th:with="semKey=${sem.levelNumber + '-' + sem.semesterNumber + '-' + sem.academicYear},
+                      actualSem=${simResult.actualSemesterMap[semKey]},
+                      simSem=${simResult.simulatedSemesterMap[semKey]}">
+            <div class="hstu-panel-heading-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span th:text="${sem.semesterKey}">Level 1 Semester I (2024)</span>
+                <div class="small">
+                    <span class="me-3">Actual SGPA:
+                        <strong th:text="${actualSem != null and actualSem.sgpa != null} ? ${#numbers.formatDecimal(actualSem.sgpa, 1, 2)} : '--'">--</strong>
+                    </span>
+                    <span>Simulated SGPA:
+                        <strong class="text-primary"
+                                th:text="${simSem != null and simSem.sgpa != null} ? ${#numbers.formatDecimal(simSem.sgpa, 1, 2)} : '--'">--</strong>
+                    </span>
+                </div>
+            </div>
+            <div class="hstu-panel-body">
+                <div class="table-responsive" th:if="${!sem.courses.isEmpty()}">
+                    <table class="table table-bordered hstu-table align-middle">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Course Name</th>
+                            <th>Credit</th>
+                            <th>Repeat</th>
+                            <th>Actual LG</th>
+                            <th style="width: 190px;">Simulated LG</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${sem.courses}"
+                            th:with="actualLg=${c.letterGrade != null ? c.letterGrade : ''},
+                                     selectedLg=${simResult.selectedGradesByCourseId[c.id] != null ? simResult.selectedGradesByCourseId[c.id] : actualLg},
+                                     changed=${actualLg != selectedLg}"
+                            th:classappend="${changed} ? ' table-warning' : ''">
+                            <td class="fw-semibold text-nowrap" th:text="${c.courseCode}">CSE 101</td>
+                            <td th:text="${c.courseName}">Course Name</td>
+                            <td th:text="${#numbers.formatDecimal(c.credit, 1, 2)}">3.00</td>
+                            <td class="small" th:text="${c.repeatStatus.label}">Regular</td>
+                            <td class="fw-bold" th:text="${c.letterGrade != null} ? ${c.letterGrade} : '-'">A+</td>
+                            <td>
+                                <select class="form-select form-select-sm rounded-1"
+                                        th:name="'grade_' + ${c.id}">
+                                    <option value="" th:selected="${selectedLg == ''}">- (Unpublished)</option>
+                                    <option th:each="g : ${availableGrades}"
+                                            th:value="${g.letterGrade}"
+                                            th:text="${g.letterGrade + ' (' + #numbers.formatDecimal(g.gradePoint, 1, 2) + ')'}"
+                                            th:selected="${selectedLg == g.letterGrade}">A+ (4.00)</option>
+                                </select>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+</body>
+</html>

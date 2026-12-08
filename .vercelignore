@@ -1,0 +1,8 @@
+pom.xml
+src/main/
+src/test/
+target/
+data/
+.aistudio/
+*.db
+*.sqlite

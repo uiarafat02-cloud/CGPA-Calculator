@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Settings & Academic Policies', ~{::section})}">
+<body>
+<section>
+    <div class="alert alert-success alert-dismissible fade show rounded-1 mb-3" role="alert" th:if="${settingsSuccess}">
+        <span th:text="${settingsSuccess}">Saved.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div class="alert alert-danger rounded-1 mb-3" role="alert" th:if="${settingsError}" th:text="${settingsError}">
+        Error.
+    </div>
+
+    <!-- Dynamic Student Profile Manager (Multiple Students & Sessions) -->
+    <div id="profileSection" class="hstu-panel">
+        <div class="hstu-panel-heading">Student Profile</div>
+        <div class="hstu-panel-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <h2 class="h6 fw-bold border-bottom pb-2">Edit Active Student Profile</h2>
+                    <form th:action="@{/settings/profile/update}" method="post" class="row g-2">
+                        <div class="col-md-8">
+                            <label class="form-label small mb-1">Student Full Name</label>
+                            <input name="fullName" type="text" class="form-control form-control-sm rounded-1" th:value="${profile.fullName}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-1">Student ID</label>
+                            <input name="studentId" type="text" class="form-control form-control-sm rounded-1" th:value="${profile.studentId}" placeholder="Your Student ID">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small mb-1">Department</label>
+                            <input name="department" type="text" class="form-control form-control-sm rounded-1" th:value="${profile.department}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small mb-1">Faculty</label>
+                            <input name="faculty" type="text" class="form-control form-control-sm rounded-1" th:value="${profile.faculty}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Session</label>
+                            <input name="academicSession" type="text" class="form-control form-control-sm rounded-1" th:value="${profile.academicSession}" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Total Credits</label>
+                            <input name="totalProgramCredits" type="number" step="0.5" min="1" max="300" class="form-control form-control-sm rounded-1" th:value="${profile.totalProgramCredits}" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Target CGPA</label>
+                            <input name="targetCgpa" type="number" step="0.01" min="0" max="4" class="form-control form-control-sm rounded-1" th:value="${profile.targetCgpa}" required>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <button type="submit" class="btn btn-hstu-primary btn-sm">Update Active Profile</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-md-6">
+                    <h2 class="h6 fw-bold border-bottom pb-2">Add / Switch Student Profile</h2>
+                    <div class="mb-3" th:if="${allProfiles != null and !allProfiles.isEmpty()}">
+                        <div class="list-group list-group-flush border small">
+                            <div class="list-group-item d-flex justify-content-between align-items-center"
+                                 th:each="p : ${allProfiles}">
+                                <div>
+                                    <div class="fw-semibold" th:text="${p.fullName}">Name</div>
+                                    <div class="text-secondary" th:text="${p.department} + ' (' + ${p.academicSession} + ')'">Department (Session)</div>
+                                </div>
+                                <span class="badge text-bg-success" th:if="${p.activeProfile}">Active</span>
+                                <form th:if="${!p.activeProfile}" th:action="@{/settings/profiles/{id}/activate(id=${p.id})}" method="post">
+                                    <input type="hidden" name="redirectTo" value="/settings">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary py-0">Switch</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/settings/profiles/create}" method="post" class="row g-2">
+                        <div class="col-7">
+                            <input name="fullName" type="text" placeholder="New Student Name" class="form-control form-control-sm rounded-1" required>
+                        </div>
+                        <div class="col-5">
+                            <input name="studentId" type="text" placeholder="Student ID" class="form-control form-control-sm rounded-1">
+                        </div>
+                        <div class="col-7">
+                            <input name="department" type="text" placeholder="Department (e.g., EEE)" class="form-control form-control-sm rounded-1" required>
+                        </div>
+                        <div class="col-5">
+                            <input name="academicSession" type="text" placeholder="Session (2024-2025)" class="form-control form-control-sm rounded-1" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-hstu-green btn-sm w-100">Create &amp; Switch to New Profile</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Editable Grading Scale -->
+        <div class="col-md-6">
+            <div class="hstu-panel h-100">
+                <div class="hstu-panel-heading d-flex justify-content-between align-items-center">
+                    <span>Grading Scale</span>
+                    <span class="badge text-bg-warning">Pending Verification</span>
+                </div>
+                <div class="hstu-panel-body">
+                    <p class="small text-secondary" th:text="#{grading.pending.warning}">
+                        Grading scale is an initial configuration and pending verification for your specific HSTU curriculum.
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered hstu-table align-middle">
+                            <thead>
+                            <tr>
+                                <th>Letter Grade</th>
+                                <th>Grade Point</th>
+                                <th>Update</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="g : ${gradeConfigs}">
+                                <td class="fw-semibold" th:text="${g.letterGrade}">A+</td>
+                                <td colspan="2">
+                                    <form th:action="@{/settings/grades/{id}(id=${g.id})}" method="post" class="d-flex gap-2 align-items-center">
+                                        <input name="gradePoint" type="number" step="0.01" min="0" max="4"
+                                               class="form-control form-control-sm rounded-1" style="width: 90px;"
+                                               th:value="${#numbers.formatDecimal(g.gradePoint, 1, 2)}" required>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary py-0 rounded-1">Save</button>
+                                        <span class="badge text-bg-warning" th:if="${g.pendingVerification}">Pending</span>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configurable Repeat Course Policy -->
+        <div class="col-md-6">
+            <div class="hstu-panel h-100">
+                <div class="hstu-panel-heading-light">Repeat Course Policy</div>
+                <div class="hstu-panel-body">
+                    <div class="hstu-notice-amber mb-3" th:text="${repeatPolicy.warningMessage}">
+                        Repeat course calculation policy is not yet verified against the official HSTU curriculum.
+                    </div>
+
+                    <form th:action="@{/settings/repeat-policy}" method="post">
+                        <div class="form-check mb-2" th:each="opt : ${policyOptions}">
+                            <input class="form-check-input" type="radio" name="policyType"
+                                   th:id="'pol_' + ${opt.name()}"
+                                   th:value="${opt}"
+                                   th:checked="${repeatPolicy.policyType == opt}">
+                            <label class="form-check-label" th:for="'pol_' + ${opt.name()}" th:text="${opt.label}">
+                                Policy option
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-hstu-primary btn-sm mt-2">Apply Repeat Policy</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export & Backup Section -->
+    <div id="backupSection" class="hstu-panel mt-3">
+        <div class="hstu-panel-heading">Export &amp; Backup</div>
+        <div class="hstu-panel-body">
+            <div class="row g-3 align-items-start">
+                <div class="col-md-6">
+                    <h2 class="h6 fw-bold border-bottom pb-2">Download Results</h2>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/export/csv}" class="btn btn-sm btn-outline-primary rounded-1">Export CSV</a>
+                        <a th:href="@{/export/pdf}" class="btn btn-sm btn-outline-primary rounded-1">Export PDF Summary</a>
+                        <a th:href="@{/export/json}" class="btn btn-sm btn-hstu-green">Download JSON Backup</a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h2 class="h6 fw-bold border-bottom pb-2">Restore from JSON Backup</h2>
+                    <form th:action="@{/export/import-json}" method="post" enctype="multipart/form-data" class="row g-2">
+                        <div class="col-12">
+                            <input type="file" name="backupFile" accept=".json" class="form-control form-control-sm rounded-1" required>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check small">
+                                <input class="form-check-input" type="checkbox" name="createAsNewProfile" value="true" id="restoreNewProfCheck" checked>
+                                <label class="form-check-label" for="restoreNewProfCheck">
+                                    Create as new student profile
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-sm btn-hstu-primary">Restore JSON Backup</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

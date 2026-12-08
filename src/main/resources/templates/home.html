@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Student Information', ~{::section})}">
+<body>
+<section>
+    <div class="alert alert-success alert-dismissible fade show rounded-1 mb-3" role="alert" th:if="${settingsSuccess}">
+        <span th:text="${settingsSuccess}">Updated.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Official Student Information Panel -->
+    <div class="hstu-panel">
+        <div class="hstu-panel-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>Student Information</span>
+            <div class="d-flex flex-wrap gap-2 no-print">
+                <a th:href="@{/settings#profileSection}" class="btn btn-sm btn-outline-light py-0">Edit Profile</a>
+            </div>
+        </div>
+        <div class="hstu-panel-body">
+            <div class="table-responsive">
+                <table class="table table-bordered hstu-table hstu-info-table align-middle mb-0" th:if="${profile != null}">
+                    <tbody>
+                    <tr>
+                        <th class="bg-body-tertiary" style="width: 24%;">Full Name</th>
+                        <td class="fw-semibold" style="width: 26%;" th:text="${profile.fullName}">HSTU Student</td>
+                        <th class="bg-body-tertiary" style="width: 24%;">Student ID</th>
+                        <td class="fw-semibold" style="width: 26%;"
+                            th:text="${profile.studentId != null and !profile.studentId.isBlank()} ? ${profile.studentId} : 'Not Provided'">Not Provided</td>
+                    </tr>
+                    <tr>
+                        <th class="bg-body-tertiary">Faculty</th>
+                        <td th:text="${profile.faculty != null and !profile.faculty.isBlank()} ? ${profile.faculty} : 'Not Specified'">Not Specified</td>
+                        <th class="bg-body-tertiary">Department</th>
+                        <td th:text="${profile.department != null and !profile.department.isBlank()} ? ${profile.department} : 'Not Set'">Not Set</td>
+                    </tr>
+                    <tr>
+                        <th class="bg-body-tertiary">Academic Session</th>
+                        <td th:text="${profile.academicSession != null and !profile.academicSession.isBlank()} ? ${profile.academicSession} : 'Not Set'">Not Set</td>
+                        <th class="bg-body-tertiary">Current Level / Sem</th>
+                        <td class="fw-semibold"
+                            th:classappend="${summary != null and summary.graduationStatus != null} ? (${summary.graduationStatus == 'MASTERS_GRADUATE'} ? ' text-primary' : ' text-success') : ''"
+                            th:text="${summary != null} ? ${summary.currentStanding} : 'Level 1, Semester I'">Level 1, Semester I</td>
+                    </tr>
+                    <tr>
+                        <th class="bg-body-tertiary">Program Credits</th>
+                        <td th:text="${profile.totalProgramCredits != null} ? ${#numbers.formatDecimal(profile.totalProgramCredits, 1, 2)} : '160.00'">160.00</td>
+                        <th class="bg-body-tertiary">Target CGPA</th>
+                        <td th:text="${profile.targetCgpa != null} ? ${#numbers.formatDecimal(profile.targetCgpa, 1, 2)} : '3.50'">3.50</td>
+                    </tr>
+                    <tr>
+                        <th class="bg-body-tertiary">Repeat Course Policy</th>
+                        <td th:text="${repeatPolicy != null and repeatPolicy.policyType != null} ? ${repeatPolicy.policyType.label} : 'Not Selected'">Not Selected</td>
+                        <th class="bg-body-tertiary">Recorded Semesters</th>
+                        <td th:text="${semestersCount != null} ? ${semestersCount} : '0'">0</td>
+                    </tr>
+                    <tr>
+                        <th class="bg-body-tertiary">Promotion Status</th>
+                        <td colspan="3" class="fw-semibold"
+                            th:classappend="${summary != null and summary.standingPromoted != null} ? (${summary.standingPromoted} ? ' text-success' : ' text-danger') : ' text-secondary'"
+                            th:text="${summary != null and summary.standingPromoted != null} ? (${summary.graduationStatus == 'MASTERS_GRADUATE'} ? 'Master''s Graduate' : (${summary.graduationStatus == 'GRADUATE'} ? 'Graduate' : (${summary.standingPromoted} ? 'Promoted' : 'Not Promoted'))) : 'Pending'">
+                            Pending
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compact Student Academic Standing -->
+    <div class="hstu-home-cgpa-spotlight mb-3">
+        <div class="hstu-home-spotlight-head">
+            <span class="hstu-home-spotlight-title">
+                <span class="hstu-home-spotlight-dot" aria-hidden="true"></span>
+                <span>Academic Performance Summary</span>
+            </span>
+        </div>
+        <div class="row g-2">
+            <div class="col-6 col-md-3">
+                <div class="hstu-stat-box stat-primary">
+                    <div class="hstu-stat-label">Overall CGPA</div>
+                    <div class="hstu-stat-value"
+                         th:text="${summary != null} ? ${#numbers.formatDecimal(summary.overallCgpa, 1, 2)} : '0.00'">0.00</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="hstu-stat-box">
+                    <div class="hstu-stat-label">Completed Credits</div>
+                    <div class="hstu-stat-value"
+                         th:text="${summary != null} ? ${#numbers.formatDecimal(summary.totalIncludedCredits, 1, 2)} : '0.00'">0.00</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="hstu-stat-box">
+                    <div class="hstu-stat-label">Completed Semesters</div>
+                    <div class="hstu-stat-value"
+                         th:text="${summary != null} ? (${summary.completedSemestersCount} + ' / 8') : '0 / 8'">0 / 8</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="hstu-stat-box">
+                    <div class="hstu-stat-label">Latest SGPA</div>
+                    <div class="hstu-stat-value"
+                         th:text="${summary != null and summary.latestSemesterGpa != null} ? ${#numbers.formatDecimal(summary.latestSemesterGpa, 1, 2)} : '--'">--</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>
