@@ -2106,7 +2106,7 @@
 
           chronological.forEach((sem, sIdx) => {
             if (sem.levelNumber > highestLevel) highestLevel = sem.levelNumber;
-            let sGraded = 0, sReg = 0, sQp = 0, sPassed = 0, sFailed = 0;
+            let sGraded = 0, sReg = 0, sQp = 0, sPassed = 0, sFailed = 0, sPublishedGraded = 0;
             const resolvedCourses = [];
             (sem.courses || []).forEach((c, cIdx) => {
               const cr = Number(c.credit) || 0;
@@ -2115,6 +2115,7 @@
               sReg += cr;
               regCr += cr;
               if (res.effectiveLetterGrade && res.effectiveGradePoint !== null) {
+                sPublishedGraded++;
                 const gp = res.effectiveGradePoint;
                 if (gp > 0) {
                   // Only passed courses contribute credits and quality points to SGPA.
@@ -2138,12 +2139,14 @@
                 }
               }
             });
-            const sgpa = sGraded > 0 ? Number((sQp / sGraded).toFixed(2)) : null;
+            // A semester containing only failed grades is still published/graded.
+            // Show SGPA 0.00 and evaluate promotion from its registered credits.
+            const hasGraded = sPublishedGraded > 0 && sReg > 0;
+            const sgpa = hasGraded ? (sGraded > 0 ? Number((sQp / sGraded).toFixed(2)) : 0) : null;
             const cumCgpa = cumCr > 0 ? Number((cumQp / cumCr).toFixed(2)) : null;
 
             const regCents = Math.round(sReg * 100);
             const passedCents = Math.round(sPassed * 100);
-            const hasGraded = sGraded > 0 && regCents > 0;
             const passPercentage = hasGraded ? Number(((sPassed * 100) / sReg).toFixed(1)) : null;
             const isPromoted = hasGraded ? (passedCents * 100 >= regCents * 50) : null;
             const sameLabel = getSemesterSlotLabel(sem.levelNumber, sem.semesterNumber);
@@ -2586,10 +2589,8 @@
 
               const tdPassedCr = document.createElement("td");
               tdPassedCr.setAttribute("data-label", "Passed Cr");
-              if (s.isPromoted === false && s.passPercentage !== null) {
+              if (s.passPercentage !== null) {
                 tdPassedCr.textContent = s.passedCredits.toFixed(2) + " / " + s.registeredCredits.toFixed(2) + " (" + s.passPercentage.toFixed(1) + "%)";
-              } else if (s.isPromoted === true) {
-                tdPassedCr.textContent = s.passedCredits.toFixed(2) + " / " + s.registeredCredits.toFixed(2);
               } else {
                 tdPassedCr.textContent = "--";
               }
