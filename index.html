@@ -155,77 +155,6 @@
       .hstu-stat-box.stat-primary { background-color: var(--hstu-light-blue); border-top-color: var(--hstu-blue-dark); }
       .hstu-stat-label { font-size: 11.5px; font-weight: 600; text-transform: uppercase; color: var(--hstu-muted); }
       .hstu-stat-value { font-size: 1.55rem; font-weight: 700; color: var(--hstu-navy); font-variant-numeric: tabular-nums; word-break: break-word; }
-      .hstu-home-cgpa-spotlight {
-        background: linear-gradient(180deg, var(--hstu-light-blue) 0%, var(--hstu-surface) 100%);
-        border: 1px solid #b5d0eb;
-        border-left: 4px solid var(--hstu-blue);
-        border-radius: 3px;
-        padding: 12px 14px 14px;
-        box-shadow: 0 3px 12px rgba(24, 91, 160, 0.08);
-      }
-      .hstu-home-spotlight-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 10px;
-        padding-bottom: 6px;
-        border-bottom: 1px solid rgba(24, 91, 160, 0.16);
-      }
-      .hstu-home-spotlight-title {
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--hstu-navy);
-        letter-spacing: 0.01em;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-      }
-      .hstu-home-spotlight-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background-color: var(--hstu-green);
-        box-shadow: 0 0 0 3px rgba(31, 138, 68, 0.18);
-        flex-shrink: 0;
-      }
-      .hstu-home-cgpa-spotlight .hstu-stat-box {
-        background-color: var(--hstu-surface);
-        border-color: #c7dbee;
-        box-shadow: 0 1px 4px rgba(16, 36, 64, 0.04);
-      }
-      .hstu-home-cgpa-spotlight .hstu-stat-box.stat-primary {
-        background: linear-gradient(135deg, #1b5494 0%, #143966 100%);
-        border-color: #143966;
-        border-top: 3px solid #6ab5e8;
-        box-shadow: 0 4px 12px rgba(20, 57, 102, 0.22);
-      }
-      .hstu-home-cgpa-spotlight .hstu-stat-box.stat-primary .hstu-stat-label {
-        color: rgba(255, 255, 255, 0.88);
-        letter-spacing: 0.03em;
-      }
-      .hstu-home-cgpa-spotlight .hstu-stat-box.stat-primary .hstu-stat-value {
-        color: #ffffff;
-        font-size: 1.85rem;
-        line-height: 1.15;
-      }
-      [data-bs-theme="dark"] .hstu-home-cgpa-spotlight {
-        background: linear-gradient(180deg, rgba(35, 48, 68, 0.72) 0%, var(--hstu-surface) 100%);
-        border-color: #355070;
-        border-left-color: var(--hstu-blue);
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
-      }
-      [data-bs-theme="dark"] .hstu-home-spotlight-head {
-        border-bottom-color: rgba(120, 165, 215, 0.18);
-      }
-      [data-bs-theme="dark"] .hstu-home-cgpa-spotlight .hstu-stat-box {
-        border-color: #374659;
-      }
-      [data-bs-theme="dark"] .hstu-home-cgpa-spotlight .hstu-stat-box.stat-primary {
-        background: linear-gradient(135deg, #275382 0%, #1a3759 100%);
-        border-color: #4b83bd;
-        border-top-color: #7ab8f5;
-      }
       .btn-hstu-green { background-color: var(--hstu-green); border-color: var(--hstu-green-hover); color: #ffffff; border-radius: 2px; font-weight: 600; transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease; }
       .btn-hstu-green:hover { background-color: var(--hstu-green-hover); color: #ffffff; }
       .btn-hstu-primary { background-color: var(--hstu-blue); border-color: var(--hstu-blue-dark); color: #ffffff; border-radius: 2px; font-weight: 600; transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease; }
@@ -556,9 +485,6 @@
         .hstu-stat-label { font-size: 10px; }
         .hstu-stat-value { font-size: 1.2rem; }
         .hstu-stat-value.fs-5 { font-size: 0.98rem !important; }
-        .hstu-home-cgpa-spotlight { padding: 10px 11px 11px; }
-        .hstu-home-spotlight-title { font-size: 12.5px; }
-        .hstu-home-cgpa-spotlight .hstu-stat-box.stat-primary .hstu-stat-value { font-size: 1.5rem; }
         .hstu-sky-tile { min-width: 58px; padding: 5px 6px; }
         .hstu-sky-tile-main { font-size: 1rem; }
         .hstu-sky-tile-sub { font-size: 10.5px; }
@@ -703,9 +629,6 @@
         .hstu-stat-label { font-size: 9.5px; }
         .hstu-stat-value { font-size: 1.12rem; }
         .hstu-stat-value.fs-5 { font-size: 0.92rem !important; }
-        .hstu-home-cgpa-spotlight { padding: 9px 10px 10px; }
-        .hstu-home-spotlight-title { font-size: 12px; }
-        .hstu-home-cgpa-spotlight .hstu-stat-box.stat-primary .hstu-stat-value { font-size: 1.4rem; }
         .hstu-result-row { flex-direction: column; align-items: stretch; padding: 10px 11px; }
         .hstu-result-row > button,
         .hstu-result-row > a { width: 100%; min-height: 38px; font-size: 12px; }
@@ -946,37 +869,29 @@
               </div>
             </div>
 
-            <div class="hstu-home-cgpa-spotlight mb-3">
-              <div class="hstu-home-spotlight-head">
-                <span class="hstu-home-spotlight-title">
-                  <span class="hstu-home-spotlight-dot" aria-hidden="true"></span>
-                  <span>Academic Performance Summary</span>
-                </span>
+            <div class="row g-2 mb-3">
+              <div class="col-6 col-md-3">
+                <div class="hstu-stat-box stat-primary">
+                  <div class="hstu-stat-label">Overall CGPA</div>
+                  <div class="hstu-stat-value" id="homeCgpa">0.00</div>
+                </div>
               </div>
-              <div class="row g-2">
-                <div class="col-6 col-md-3">
-                  <div class="hstu-stat-box stat-primary">
-                    <div class="hstu-stat-label">Overall CGPA</div>
-                    <div class="hstu-stat-value" id="homeCgpa">0.00</div>
-                  </div>
+              <div class="col-6 col-md-3">
+                <div class="hstu-stat-box">
+                  <div class="hstu-stat-label">Completed Credits</div>
+                  <div class="hstu-stat-value" id="homeCompletedCredits">0.00</div>
                 </div>
-                <div class="col-6 col-md-3">
-                  <div class="hstu-stat-box">
-                    <div class="hstu-stat-label">Completed Credits</div>
-                    <div class="hstu-stat-value" id="homeCompletedCredits">0.00</div>
-                  </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="hstu-stat-box">
+                  <div class="hstu-stat-label">Completed Semesters</div>
+                  <div class="hstu-stat-value" id="homeCompletedSems">0 / 8</div>
                 </div>
-                <div class="col-6 col-md-3">
-                  <div class="hstu-stat-box">
-                    <div class="hstu-stat-label">Completed Semesters</div>
-                    <div class="hstu-stat-value" id="homeCompletedSems">0 / 8</div>
-                  </div>
-                </div>
-                <div class="col-6 col-md-3">
-                  <div class="hstu-stat-box">
-                    <div class="hstu-stat-label">Latest SGPA</div>
-                    <div class="hstu-stat-value" id="homeLatestSgpa">--</div>
-                  </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="hstu-stat-box">
+                  <div class="hstu-stat-label">Latest SGPA</div>
+                  <div class="hstu-stat-value" id="homeLatestSgpa">--</div>
                 </div>
               </div>
             </div>
@@ -1445,13 +1360,13 @@
                             <strong>Quality Points (QP):</strong> <code>Course Credit &times; Effective Grade Point</code>.
                           </li>
                           <li class="mb-2">
-                            <strong>Semester GPA (SGPA):</strong> Total semester Quality Points divided by total graded credits in that semester (rounded to 2 decimal places).
+                            <strong>Semester GPA (SGPA):</strong> Total semester Quality Points divided by passed-course credits in that semester (rounded to 2 decimal places).
                           </li>
                           <li class="mb-2">
                             <strong>Overall CGPA:</strong> Total included Quality Points across all semesters divided by total included graded credits (rounded to 2 decimal places).
                           </li>
                           <li>
-                            <strong>Failed Courses (F):</strong> Count toward attempted/graded credits with <code>0.00</code> quality points and are tracked under <strong>Failed Credits</strong> until passed via Repeat.
+                            <strong>Failed Courses (F):</strong> Excluded from SGPA and CGPA credits and quality points; tracked separately under <strong>Failed Credits</strong> until passed via Repeat.
                           </li>
                         </ul>
 
@@ -1801,6 +1716,14 @@
           return t;
         }
 
+        // A course is passed only when its effective letter grade is not F and GP is positive.
+        // Checking both fields prevents inconsistent imported/stored grade data from counting F credits as passed.
+        function isPassingResult(letterGrade, gradePoint) {
+          const letter = normalizeGradeLetter(letterGrade);
+          const gp = Number(gradePoint);
+          return !!letter && letter !== "F" && Number.isFinite(gp) && gp > 0;
+        }
+
         function getExamEligibility(origLg, origGp) {
           if (!origLg || origGp === null || origGp === undefined) {
             return { canImprovement: false, canRepeat: false };
@@ -2075,9 +1998,9 @@
           });
 
           Object.values(byCode).forEach(list => {
-            // HSTU rule: failed (F / 0.00 GP) attempts never contribute to CGPA.
-            // If a later repeat/improvement passes, only passing attempts are eligible.
-            const passingAttempts = list.filter(it => it.gp > 0);
+            // HSTU rule: F attempts never contribute credits or quality points to CGPA.
+            // Apply the selected repeat policy only to passing attempts.
+            const passingAttempts = list.filter(it => isPassingResult(it.res.effectiveLetterGrade, it.gp));
             if (passingAttempts.length === 0) return;
 
             if (policy === "REPLACE_WITH_LATEST") {
@@ -2106,7 +2029,7 @@
 
           chronological.forEach((sem, sIdx) => {
             if (sem.levelNumber > highestLevel) highestLevel = sem.levelNumber;
-            let sGraded = 0, sReg = 0, sQp = 0, sPassed = 0, sFailed = 0, sPublishedGraded = 0;
+            let sGraded = 0, sReg = 0, sQp = 0, sPassed = 0, sFailed = 0, sPublished = 0;
             const resolvedCourses = [];
             (sem.courses || []).forEach((c, cIdx) => {
               const cr = Number(c.credit) || 0;
@@ -2115,38 +2038,36 @@
               sReg += cr;
               regCr += cr;
               if (res.effectiveLetterGrade && res.effectiveGradePoint !== null) {
-                sPublishedGraded++;
-                const gp = res.effectiveGradePoint;
-                if (gp > 0) {
-                  // Only passed courses contribute credits and quality points to SGPA.
+                const gp = Number(res.effectiveGradePoint);
+                sPublished++;
+                if (isPassingResult(res.effectiveLetterGrade, gp)) {
+                  // Only passed courses contribute to semester SGPA credits and quality points.
                   sGraded += cr;
                   sQp += cr * gp;
                   sPassed += cr;
                 } else {
-                  // Failed credits remain visible for academic standing, not GPA denominator.
+                  // Failed courses are tracked separately and excluded from GPA denominators.
                   sFailed += cr;
+                  totalFailedCr += cr;
                 }
                 if (res.examType !== "REGULAR") {
                   if (res.badgeTone === "success") improvedCount++;
                   else if (res.badgeTone === "primary") retainedCount++;
                 }
-                if (includedKeys.has(sIdx + "-" + cIdx)) {
+                if (includedKeys.has(sIdx + "-" + cIdx) && isPassingResult(res.effectiveLetterGrade, gp)) {
                   cumCr += cr;
                   cumQp += cr * gp;
-                  if (gp === 0) {
-                    totalFailedCr += cr;
-                  }
                 }
               }
             });
-            // A semester containing only failed grades is still published/graded.
-            // Show SGPA 0.00 and evaluate promotion from its registered credits.
-            const hasGraded = sPublishedGraded > 0 && sReg > 0;
-            const sgpa = hasGraded ? (sGraded > 0 ? Number((sQp / sGraded).toFixed(2)) : 0) : null;
+            const sgpa = sPublished > 0 ? (sGraded > 0 ? Number((sQp / sGraded).toFixed(2)) : 0) : null;
             const cumCgpa = cumCr > 0 ? Number((cumQp / cumCr).toFixed(2)) : null;
 
             const regCents = Math.round(sReg * 100);
             const passedCents = Math.round(sPassed * 100);
+            // Any published grade (including all-F results) is enough to evaluate promotion.
+            // Promotion is based on passed credits / all registered credits, at the 50% threshold.
+            const hasGraded = sPublished > 0 && regCents > 0;
             const passPercentage = hasGraded ? Number(((sPassed * 100) / sReg).toFixed(1)) : null;
             const isPromoted = hasGraded ? (passedCents * 100 >= regCents * 50) : null;
             const sameLabel = getSemesterSlotLabel(sem.levelNumber, sem.semesterNumber);
@@ -2179,7 +2100,8 @@
             if (sgpa !== null) {
               latestSgpa = sgpa;
               if (bestSgpa === null || sgpa > bestSgpa) bestSgpa = sgpa;
-              if (isPromoted !== false) {
+              // A semester with published grades but zero passed credits is not completed.
+              if (sGraded > 0 && isPromoted !== false) {
                 completedSlots.add(sem.levelNumber + "-" + sem.semesterNumber);
               }
             }
@@ -2192,9 +2114,12 @@
               sgpa,
               cumCgpa,
               gradedCredits: sGraded,
+              qualityPoints: sQp,
               registeredCredits: sReg,
               passedCredits: sPassed,
               failedCredits: sFailed,
+              isPublished: sPublished > 0,
+              publicationStatus: sPublished > 0 ? "Published" : (sem.publicationStatus || "Unpublished"),
               passPercentage,
               isPromoted,
               promotionStatus,
@@ -2520,8 +2445,8 @@
                 titleDiv.textContent = semItem.label;
                 const metaDiv = document.createElement("div");
                 metaDiv.className = "small text-secondary";
-                const statusLabel = semItem.sgpa !== null ? "Published" : (semItem.publicationStatus || "Unpublished");
-                const passedMeta = (semItem.isPromoted === false && semItem.passPercentage !== null)
+                const statusLabel = semItem.isPublished ? "Published" : (semItem.publicationStatus || "Unpublished");
+                const passedMeta = (semItem.isPublished && semItem.passPercentage !== null)
                   ? (" | Passed: " + semItem.passedCredits.toFixed(2) + "/" + semItem.registeredCredits.toFixed(2) + " Cr (" + semItem.passPercentage.toFixed(1) + "%)")
                   : "";
                 metaDiv.textContent = "SGPA: " + (semItem.sgpa !== null ? semItem.sgpa.toFixed(2) : "--")
@@ -2589,7 +2514,7 @@
 
               const tdPassedCr = document.createElement("td");
               tdPassedCr.setAttribute("data-label", "Passed Cr");
-              if (s.passPercentage !== null) {
+              if (s.isPublished && s.passPercentage !== null) {
                 tdPassedCr.textContent = s.passedCredits.toFixed(2) + " / " + s.registeredCredits.toFixed(2) + " (" + s.passPercentage.toFixed(1) + "%)";
               } else {
                 tdPassedCr.textContent = "--";
@@ -2603,7 +2528,7 @@
               const tdPub = document.createElement("td");
               tdPub.setAttribute("data-label", "Status");
               const pubBadge = document.createElement("span");
-              pubBadge.className = "badge me-1 " + (s.sgpa !== null ? "text-bg-success" : "text-bg-secondary");
+              pubBadge.className = "badge me-1 " + (s.isPublished ? "text-bg-success" : "text-bg-secondary");
               pubBadge.textContent = s.publicationStatus;
               const promoBadge = document.createElement("span");
               promoBadge.className = "badge " + (s.isPromoted === true ? "text-bg-primary" : (s.isPromoted === false ? "text-bg-danger" : "text-bg-secondary"));
@@ -2652,7 +2577,7 @@
           document.getElementById("planCompCrInput").value = sum.completedCredits;
           let qp = 0;
           sum.semSummaries.forEach(s => {
-            if (s.sgpa !== null) qp += s.gradedCredits * s.sgpa;
+            qp += Number(s.qualityPoints) || 0;
           });
           document.getElementById("planQpInput").value = qp.toFixed(2);
           const body = document.getElementById("planFutureBody");
