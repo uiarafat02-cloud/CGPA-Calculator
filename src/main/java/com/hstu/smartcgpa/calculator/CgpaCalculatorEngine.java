@@ -146,12 +146,16 @@ public class CgpaCalculatorEngine {
                         ? c.credit().multiply(effectiveGp)
                         : ZERO_2;
 
+                if (effectiveGp != null && effectiveGp.compareTo(BigDecimal.ZERO) == 0
+                        && c.isPublishedAndGraded()) {
+                    // Failed courses are tracked for academic standing, but HSTU CGPA
+                    // excludes both their grade points and credits until a passing attempt exists.
+                    totalFailedCredits = totalFailedCredits.add(c.credit());
+                }
+
                 if (decision.included()) {
                     cumulativeIncludedCredits = cumulativeIncludedCredits.add(c.credit());
                     cumulativeIncludedQp = cumulativeIncludedQp.add(includedQp);
-                    if (effectiveGp != null && effectiveGp.compareTo(BigDecimal.ZERO) == 0) {
-                        totalFailedCredits = totalFailedCredits.add(c.credit());
-                    }
                 }
 
                 evals.add(new CourseEvaluationResult(
@@ -487,6 +491,11 @@ public class CgpaCalculatorEngine {
             CalculableCourse c = ic.course();
             if (!c.isPublishedAndGraded()) {
                 result.put(ic.index(), new InclusionDecision(false, "Unpublished or missing grade"));
+            } else if (c.effectiveGradePoint().compareTo(BigDecimal.ZERO) == 0) {
+                // HSTU rule: an F attempt contributes neither credits nor quality points
+                // to CGPA. A later passing repeat/improvement attempt is evaluated normally.
+                result.put(ic.index(), new InclusionDecision(false,
+                        "Excluded (Failed course; credit not counted in CGPA)"));
             } else {
                 publishedByCode.computeIfAbsent(c.normalizedCourseCode(), k -> new ArrayList<>()).add(ic);
             }
