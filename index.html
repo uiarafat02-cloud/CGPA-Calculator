@@ -2075,14 +2075,19 @@
           });
 
           Object.values(byCode).forEach(list => {
+            // HSTU rule: failed (F / 0.00 GP) attempts never contribute to CGPA.
+            // If a later repeat/improvement passes, only passing attempts are eligible.
+            const passingAttempts = list.filter(it => it.gp > 0);
+            if (passingAttempts.length === 0) return;
+
             if (policy === "REPLACE_WITH_LATEST") {
-              includedKeys.add(list[list.length - 1].key);
+              includedKeys.add(passingAttempts[passingAttempts.length - 1].key);
             } else if (policy === "KEEP_BEST_GRADE") {
-              let best = list[0];
-              list.forEach(it => { if (it.gp >= best.gp) best = it; });
+              let best = passingAttempts[0];
+              passingAttempts.forEach(it => { if (it.gp >= best.gp) best = it; });
               includedKeys.add(best.key);
             } else {
-              list.forEach(it => includedKeys.add(it.key));
+              passingAttempts.forEach(it => includedKeys.add(it.key));
             }
           });
 
@@ -2111,11 +2116,13 @@
               regCr += cr;
               if (res.effectiveLetterGrade && res.effectiveGradePoint !== null) {
                 const gp = res.effectiveGradePoint;
-                sGraded += cr;
-                sQp += cr * gp;
                 if (gp > 0) {
+                  // Only passed courses contribute credits and quality points to SGPA.
+                  sGraded += cr;
+                  sQp += cr * gp;
                   sPassed += cr;
                 } else {
+                  // Failed credits remain visible for academic standing, not GPA denominator.
                   sFailed += cr;
                 }
                 if (res.examType !== "REGULAR") {
